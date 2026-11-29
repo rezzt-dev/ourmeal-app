@@ -27,8 +27,12 @@ internal class PurchaseLog(
     if (bought) history.mark(listId, listName, item) else history.unmark(listId, item.itemId, item.at)
   }
 
-  /** A price written in the list is what the product cost, if it was bought on the trip going on. */
-  fun priced(listId: Long, itemId: Long, cents: Long?) = write { it.withPrice(listId, itemId, cents) }
+  /**
+   * A unit price and quantity written in the list are what the product cost, if it was bought on
+   * the trip going on.
+   */
+  fun priced(listId: Long, itemId: Long, cents: Long?, units: Int) =
+    write { it.withPrice(listId, itemId, cents, units) }
 
   private fun write(change: (PurchaseHistory) -> PurchaseHistory) {
     scope.launch {

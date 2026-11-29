@@ -49,7 +49,8 @@ import ourmeal.app.model.matchKey
 import ourmeal.app.model.routePlacement
 import ourmeal.app.model.shownPrice
 import ourmeal.app.model.withItemName
-import ourmeal.app.model.withItemPrice
+import ourmeal.app.model.validPrice
+import ourmeal.app.model.withItemAmount
 import ourmeal.app.model.withMarks
 import ourmeal.app.model.withRestored
 import ourmeal.app.model.withoutBought
@@ -410,7 +411,8 @@ class ListDetailActivity : AppCompatActivity() {
         keepKeyboardPlace(shownAt, item.id)
         learnRoute(item.name, completed, markedAt)
         val price = item.shownPrice(rememberedPrices.orEmpty())?.cents
-        purchases.marked(list.id, list.name, PurchasedItem(item.id, item.name, price, markedAt), bought = completed)
+        val bought = PurchasedItem(item.id, item.name, price, markedAt, quantity = item.quantity)
+        purchases.marked(list.id, list.name, bought, bought = completed)
       }
     }
   }
@@ -535,8 +537,9 @@ class ListDetailActivity : AppCompatActivity() {
       appendLine()
       // Whoever receives the list gets it in the order shown, route included.
       displayedItems(list).forEach { item ->
-        val price = item.shownPrice(remembered)?.takeIf { withPrices }?.let { formatPrice(it.cents) }
-        val name = if (price == null) item.name else getString(R.string.price_share_line, item.name, price)
+        val price = item.shownPrice(remembered)?.takeIf { withPrices }?.let { formatPrice(it.totalCents) }
+        val named = if (item.units > 1) getString(R.string.item_with_quantity, item.name, item.units) else item.name
+        val name = if (price == null) named else getString(R.string.price_share_line, named, price)
         appendLine("${if (item.isCompleted) "[x]" else "[ ]"} $name")
       }
     }
@@ -882,12 +885,16 @@ class ListDetailActivity : AppCompatActivity() {
       state = creationForm,
       target = item.id,
       itemName = item.name,
+      units = item.units,
       current = item.shownPrice(rememberedPrices.orEmpty())
-    ) { form, input -> savePrice(item.id, form, input) }
+    ) { form, input, units -> savePrice(item.id, form, input, units) }
   }
 
-  /** An empty price removes the one written in the list and stops offering the remembered one. */
-  private fun savePrice(itemId: Long, form: PriceForm, input: PriceInput) {
+  /**
+   * Saves the quantity and the unit price together. An empty price removes the one written in
+   * the list and stops offering the remembered one; the quantity is kept either way.
+   */
+  private fun savePrice(itemId: Long, form: PriceForm, input: PriceInput, units: Int) {
     if (isSaving) return
     val list = currentList ?: return form.dialog.dismiss()
     val item = list.items.firstOrNull { it.id == itemId } ?: return form.dialog.dismiss()
@@ -898,8 +905,11 @@ class ListDetailActivity : AppCompatActivity() {
       PriceInput.TooLarge -> return form.showError(getString(R.string.price_too_large))
       PriceInput.Invalid -> return form.showError(getString(R.string.price_invalid))
     }
-    if (cents == null && item.shownPrice(rememberedPrices.orEmpty()) == null) return form.dialog.dismiss()
-    val updated = list.withItemPrice(itemId, cents, System.currentTimeMillis()) ?: return form.dialog.dismiss()
+    val hadPrice = item.shownPrice(rememberedPrices.orEmpty()) != null
+    val unitsChanged = units != item.units
+    if (cents == null && !hadPrice && !unitsChanged) return form.dialog.dismiss()
+    val priceChanged = cents != validPrice(item.priceCents)
+    val updated = list.withItemAmount(itemId, units, cents, System.currentTimeMillis()) ?: return form.dialog.dismiss()
     form.clearError()
     form.setBusy(true)
     saveListChange(updated) { saved ->
@@ -909,8 +919,10 @@ class ListDetailActivity : AppCompatActivity() {
         return@saveListChange
       }
       form.dialog.dismiss()
-      purchases.priced(list.id, itemId, cents)
-      rememberPrice(item.name, cents)
+      purchases.priced(list.id, itemId, cents, units)
+      // Only the quantity changed: there is no price to remember or forget.
+      if ((cents == null && !hadPrice) || (unitsChanged && !priceChanged)) showMessage(getString(R.string.quantity_saved))
+      else rememberPrice(item.name, cents)
     }
   }
 

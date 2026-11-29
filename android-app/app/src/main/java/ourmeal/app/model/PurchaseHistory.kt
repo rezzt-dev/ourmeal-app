@@ -13,9 +13,14 @@ const val PURCHASE_TRIP_GAP_MS = ROUTE_TRIP_GAP_MS
 data class PurchasedItem(
   @SerializedName("item_id") val itemId: Long,
   @SerializedName("name") val name: String,
+  /** Price of one unit. */
   @SerializedName("price_cents") val priceCents: Long? = null,
-  @SerializedName("at") val at: Long
-)
+  @SerializedName("at") val at: Long,
+  /** Units bought; null in trips saved before quantities existed, which means one. */
+  @SerializedName("quantity") val quantity: Int? = null
+) {
+  val units: Int get() = validQuantity(quantity)
+}
 
 /** One visit to the shop with one list: the products marked, in the order they were marked. */
 data class PurchaseTrip(
@@ -28,7 +33,7 @@ data class PurchaseTrip(
   val endedAt: Long get() = items.maxOfOrNull { it.at } ?: id
   val durationMs: Long get() = endedAt - startedAt
 
-  fun spend(): PriceEstimate = estimateOf(items.map { it.priceCents })
+  fun spend(): PriceEstimate = estimateOf(items.map { lineTotal(it.priceCents, it.quantity) })
 }
 
 /**
@@ -54,7 +59,7 @@ data class PurchaseHistory(
   fun mark(listId: Long, listName: String, item: PurchasedItem): PurchaseHistory {
     val settled = settle(item.at)
     val current = settled.open.firstOrNull { it.listId == listId }
-    val entry = item.copy(name = normalizeName(item.name), priceCents = validPrice(item.priceCents))
+    val entry = item.copy(name = normalizeName(item.name), priceCents = validPrice(item.priceCents), quantity = item.storedQuantity())
     val items = (current?.items.orEmpty().filterNot { it.itemId == item.itemId } + entry).takeLast(PURCHASE_ITEM_CAP)
     val trip = PurchaseTrip(current?.id ?: settled.newTripId(item.at), listId, normalizeName(listName), items)
     return settled.copy(open = settled.open.filterNot { it.listId == listId } + trip)
@@ -70,12 +75,16 @@ data class PurchaseHistory(
     return settled.copy(open = if (items.isEmpty()) others else others + current.copy(items = items))
   }
 
-  /** A price written while the trip is going on is what the product cost on that trip. */
-  fun withPrice(listId: Long, itemId: Long, cents: Long?): PurchaseHistory {
+  /**
+   * A price written while the trip is going on is what one unit of the product cost on that trip;
+   * [units], when given, is how many were bought.
+   */
+  fun withPrice(listId: Long, itemId: Long, cents: Long?, units: Int? = null): PurchaseHistory {
     val current = open.firstOrNull { it.listId == listId } ?: return this
     if (current.items.none { it.itemId == itemId }) return this
     val updated = current.copy(items = current.items.map { item ->
-      if (item.itemId == itemId) item.copy(priceCents = validPrice(cents)) else item
+      if (item.itemId != itemId) item
+      else item.copy(priceCents = validPrice(cents), quantity = if (units == null) item.quantity else validQuantity(units).takeIf { it > 1 })
     })
     return copy(open = open.map { if (it.listId == listId) updated else it })
   }
@@ -120,7 +129,7 @@ data class PurchaseHistory(
     val valid = storedItems.orEmpty().mapNotNull { item ->
       val name: String? = item?.name
       if (item == null || name.isNullOrBlank()) null
-      else item.copy(name = normalizeName(name), priceCents = validPrice(item.priceCents))
+      else item.copy(name = normalizeName(name), priceCents = validPrice(item.priceCents), quantity = item.storedQuantity())
     }.distinctBy { it.itemId }.takeLast(PURCHASE_ITEM_CAP)
     if (valid.isEmpty()) return null
     return PurchaseTrip(id, listId, normalizeName(storedName.orEmpty()), valid)
@@ -136,3 +145,6 @@ fun repeatListName(listName: String, takenNames: Collection<String>, dateLabel: 
   val taken = takenNames.mapTo(HashSet(), ::matchKey)
   return if (matchKey(name) !in taken) name else copyName(name, " · $dateLabel")
 }
+
+/** One unit is stored as no quantity, like in the lists. */
+private fun PurchasedItem.storedQuantity(): Int? = units.takeIf { it > 1 }

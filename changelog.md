@@ -43,6 +43,7 @@
 - añadir pruebas unitarias de la edición del menú, el texto compartido y la reutilización de listas, y `MenuToolsTest.kt` y `ListReuseFlowTest.kt` con `UiTestSupport.kt` para los flujos completos.
 - añadir precios opcionales por producto en centimos, con entrada que acepta coma o punto, el ultimo precio recordado en `product_prices.json` y el total estimado de la lista con los productos sin precio contados aparte.
 - preguntar al compartir una lista con precios si incluirlos, y compartirla sin ellos por defecto.
+- añadir una cantidad por producto, de 1 a 99, en el formulario `Cantidad y precio`; el precio se anota por unidad y la fila, el total estimado, el texto compartido y `Mis compras` lo multiplican por la cantidad.
 - añadir `Mis compras`, accesible desde `Mis listas`, que guarda en `purchase_history.json` cada viaje a la tienda con su fecha, lista, productos, duracion y gasto anotado, aunque se borre la lista; una compra corta tambien cuenta.
 - repetir una compra anterior como lista nueva con todo pendiente con un solo toque y deshacer, y borrar compras del historial con confirmacion y deshacer.
 - añadir el widget `Menú de hoy` con la comida y la cena del dia en dos tamaños, que abre el menu en hoy y se actualiza al guardar, al abrir la aplicacion y tras la medianoche sin permisos.
@@ -157,6 +158,7 @@
 - add unit tests for menu editing, shared text and list reuse, plus `MenuToolsTest.kt` and `ListReuseFlowTest.kt` with `UiTestSupport.kt` for the full flows.
 - add optional per-product prices in cents, with input that accepts a comma or a dot, the last price remembered in `product_prices.json` and the list's estimated total with unpriced products counted apart.
 - ask whether to include prices when sharing a list that has them, and share it without them by default.
+- add a per-product quantity, from 1 to 99, in the `Cantidad y precio` form; the price is entered per unit and the row, estimated total, shared text and `Mis compras` multiply it by the quantity.
 - add `Mis compras`, opened from `Mis listas`, which keeps every trip to the shop in `purchase_history.json` with its date, list, products, duration and noted spend, even after the list is deleted.
 - repeat a past trip as a new pending list with one tap and undo, and remove trips from the history with confirmation and undo.
 - add the `Menú de hoy` widget with today's lunch and dinner in two sizes, which opens the menu on today and refreshes on save, on app open and after midnight without permissions.

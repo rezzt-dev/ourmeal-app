@@ -22,6 +22,50 @@
       android:layout_marginBottom="20dp"
       android:text="@string/price_message" />
 
+    <!-- How many units to buy: the price below is for one of them. -->
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginBottom="16dp"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+
+      <TextView
+        android:id="@+id/tvQuantityLabel"
+        style="@style/TextAppearance.Ourmeal.Body.Strong"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:labelFor="@id/tvQuantity"
+        android:text="@string/quantity_label"
+        android:textColor="@color/ink" />
+
+      <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnQuantityLess"
+        style="@style/Widget.Ourmeal.Button.Icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/quantity_less"
+        app:icon="@drawable/ic_minus" />
+
+      <TextView
+        android:id="@+id/tvQuantity"
+        style="@style/TextAppearance.Ourmeal.SectionTitle"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:textColor="@color/ink" />
+
+      <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnQuantityMore"
+        style="@style/Widget.Ourmeal.Button.Icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/quantity_more"
+        app:icon="@drawable/ic_plus" />
+    </LinearLayout>
+
     <!-- Comma and dot both separate the cents, whatever the keyboard offers. -->
     <com.google.android.material.textfield.TextInputLayout
       android:id="@+id/priceField"
@@ -47,5 +91,15 @@
         android:singleLine="true"
         android:textAlignment="viewStart" />
     </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+      android:id="@+id/tvPriceTotal"
+      style="@style/TextAppearance.Ourmeal.Meta.Strong"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:accessibilityLiveRegion="polite"
+      android:textColor="@color/ink"
+      android:visibility="gone" />
   </LinearLayout>
 </androidx.core.widget.NestedScrollView>

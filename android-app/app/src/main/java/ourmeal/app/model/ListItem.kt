@@ -21,7 +21,14 @@ data class ListItem(
   @SerializedName("notes")
   var notes: String? = null,
 
-  /** Price written by the user for this list, in euro cents; null when none was written. */
+  /** Price of one unit written by the user for this list, in euro cents; null when none was written. */
   @SerializedName("price_cents")
-  var priceCents: Long? = null
-)
+  var priceCents: Long? = null,
+
+  /** How many units to buy; null in lists saved before quantities existed, which means one. */
+  @SerializedName("quantity")
+  var quantity: Int? = null
+) {
+  /** The quantity to buy, always inside the limits a user could have chosen. */
+  val units: Int get() = validQuantity(quantity)
+}

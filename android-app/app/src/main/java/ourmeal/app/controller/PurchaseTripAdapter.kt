@@ -13,6 +13,7 @@ import app.ourmeat.R
 import com.google.android.material.button.MaterialButton
 import ourmeal.app.model.PurchaseTrip
 import ourmeal.app.model.formatPrice
+import ourmeal.app.model.lineTotal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -174,8 +175,9 @@ internal class PurchaseText(private val context: Context) {
   }
 
   fun products(trip: PurchaseTrip): String = trip.items.joinToString("\n") { item ->
-    val price = item.priceCents?.let(::formatPrice)
-    if (price == null) item.name else context.getString(R.string.purchase_item_line, item.name, price)
+    val name = if (item.units > 1) context.getString(R.string.item_with_quantity, item.name, item.units) else item.name
+    val price = lineTotal(item.priceCents, item.quantity)?.let(::formatPrice)
+    if (price == null) name else context.getString(R.string.purchase_item_line, name, price)
   }
 
   /** Nothing under a minute: products marked in one go say nothing about the walk. */

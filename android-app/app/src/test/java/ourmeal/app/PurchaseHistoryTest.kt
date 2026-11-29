@@ -136,4 +136,21 @@ class PurchaseHistoryTest {
     assertEquals("Compra semanal", repeatListName(" Compra  semanal ", listOf("Fiesta"), "23 nov"))
     assertEquals("Compra semanal · 23 nov", repeatListName("Compra semanal", listOf("COMPRA SEMANAL"), "23 nov"))
   }
+
+  @Test
+  fun theSpendOfATripMultipliesByTheUnitsBought() {
+    val history = PurchaseHistory().markAll(
+      1,
+      bought(10, "Caldo", 0, cents = 120).copy(quantity = 4),
+      bought(11, "Pan", minute, cents = 90)
+    )
+
+    assertEquals(570L, history.open.single().spend().totalCents)
+    val changed = history.withPrice(1, 10, 100, units = 2)
+    assertEquals(290L, changed.open.single().spend().totalCents)
+    // A price written without a quantity keeps the units already bought.
+    assertEquals(2, changed.withPrice(1, 10, 110).open.single().items.first { it.itemId == 10L }.units)
+    val old = Gson().fromJson("""{"item_id":1,"name":"Leche","price_cents":110,"at":0}""", PurchasedItem::class.java)
+    assertEquals(1, old.units)
+  }
 }

@@ -6,6 +6,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import ourmeal.app.model.withItemAmount
+import ourmeal.app.model.lineTotal
+import ourmeal.app.model.QUANTITY_MAX
 import ourmeal.app.model.ListItem
 import ourmeal.app.model.PRICE_MAX_CENTS
 import ourmeal.app.model.PRODUCT_PRICE_CAP
@@ -124,5 +127,54 @@ class ItemPriceTest {
     assertEquals(mapOf("pan" to 95L), stored.byKey())
     assertEquals("Pan", stored.prices.single().name)
     assertEquals(1, stored.version)
+  }
+
+  @Test
+  fun theUnitPriceIsMultipliedByTheQuantity() {
+    val stock = item(1, "Caldo de pollo", 120).copy(quantity = 4)
+    val bread = item(2, "Pan").copy(quantity = 3)
+
+    assertEquals(ShownPrice(120, remembered = false, units = 4), stock.shownPrice(emptyMap()))
+    assertEquals(480L, stock.shownPrice(emptyMap())!!.totalCents)
+    assertEquals(ShownPrice(90, remembered = true, units = 3), bread.shownPrice(mapOf("pan" to 90L)))
+
+    val estimate = listOf(stock, bread, item(3, "Sal")).estimate(mapOf("pan" to 90L))
+    assertEquals(750L, estimate.totalCents)
+    assertEquals(2, estimate.priced)
+    assertEquals(1, estimate.unpriced)
+    assertEquals(PRICE_MAX_CENTS * QUANTITY_MAX, lineTotal(PRICE_MAX_CENTS, QUANTITY_MAX))
+    assertNull(lineTotal(null, 3))
+  }
+
+  @Test
+  fun aMissingOrDamagedQuantityCountsAsOneUnit() {
+    val old = Gson().fromJson("""{"id":1,"name":"Leche","created_at":0,"price_cents":110}""", ListItem::class.java)
+
+    assertNull(old.quantity)
+    assertEquals(1, old.units)
+    assertEquals(1, item(2, "Pan").copy(quantity = 0).units)
+    assertEquals(1, item(3, "Pan").copy(quantity = QUANTITY_MAX + 1).units)
+    assertEquals(QUANTITY_MAX, item(4, "Pan").copy(quantity = QUANTITY_MAX).units)
+  }
+
+  @Test
+  fun quantityAndUnitPriceAreWrittenTogether() {
+    val list = UserList(1L, "Compra", mutableListOf(item(1, "Leche"), item(2, "Caldo", 120)), createdAt = 0L)
+
+    val more = list.withItemAmount(itemId = 2, units = 3, cents = 125, now = 7L)!!
+    val noPrice = more.withItemAmount(itemId = 2, units = 3, cents = null, now = 8L)!!
+    val one = noPrice.withItemAmount(itemId = 2, units = 1, cents = null, now = 9L)!!
+
+    assertEquals(3, more.items[1].quantity)
+    assertEquals(125L, more.items[1].priceCents)
+    assertEquals(7L, more.items[1].updatedAt)
+    assertEquals(3, noPrice.items[1].units)
+    assertNull(noPrice.items[1].priceCents)
+    // One unit is stored as no quantity, like the lists saved before quantities existed.
+    assertNull(one.items[1].quantity)
+    assertNull(list.items[1].quantity)
+    // Writing only the price keeps the quantity.
+    assertEquals(3, more.withItemPrice(itemId = 2, cents = 99, now = 10L)!!.items[1].quantity)
+    assertNull(list.withItemAmount(itemId = 99, units = 2, cents = 10, now = 11L))
   }
 }

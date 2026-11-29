@@ -7,6 +7,8 @@ import java.util.Locale
 const val PRICE_MAX_CENTS = 999_999L
 const val PRODUCT_PRICES_VERSION = 1
 const val PRODUCT_PRICE_CAP = 500
+/** Most units of one product a list can ask for. */
+const val QUANTITY_MAX = 99
 
 /** Longest run of euro digits worth parsing; anything longer is over the limit anyway. */
 private const val PRICE_MAX_EURO_DIGITS = 7
@@ -58,12 +60,23 @@ fun priceFieldText(cents: Long): String = "%d,%02d".format(Locale.ROOT, cents / 
 /** A stored price is only trusted inside the limits a user could have typed. */
 fun validPrice(cents: Long?): Long? = cents?.takeIf { it in 1..PRICE_MAX_CENTS }
 
-/** The price a product shows: the one written in its list or, failing that, the remembered one. */
-data class ShownPrice(val cents: Long, val remembered: Boolean)
+/** A stored quantity is only trusted inside the limits a user could have chosen; otherwise one. */
+fun validQuantity(units: Int?): Int = units?.takeIf { it in 1..QUANTITY_MAX } ?: 1
+
+/** What [units] units cost at [unitCents] each; null when the unit price is unknown or invalid. */
+fun lineTotal(unitCents: Long?, units: Int?): Long? = validPrice(unitCents)?.times(validQuantity(units))
+
+/**
+ * The price a product shows: the one written in its list or, failing that, the remembered one.
+ * [cents] is the price of one unit; [totalCents] is what all the units of the product cost.
+ */
+data class ShownPrice(val cents: Long, val remembered: Boolean, val units: Int = 1) {
+  val totalCents: Long get() = cents * units
+}
 
 fun ListItem.shownPrice(remembered: Map<String, Long>): ShownPrice? {
-  validPrice(priceCents)?.let { return ShownPrice(it, remembered = false) }
-  return remembered[matchKey(name)]?.let { ShownPrice(it, remembered = true) }
+  validPrice(priceCents)?.let { return ShownPrice(it, remembered = false, units = units) }
+  return remembered[matchKey(name)]?.let(::validPrice)?.let { ShownPrice(it, remembered = true, units = units) }
 }
 
 /** Sum of the known prices, and how many products have none and are left out of it. */
@@ -71,19 +84,30 @@ data class PriceEstimate(val totalCents: Long, val priced: Int, val unpriced: In
   val hasPrices: Boolean get() = priced > 0
 }
 
-fun estimateOf(prices: List<Long?>): PriceEstimate {
-  val known = prices.mapNotNull(::validPrice)
-  return PriceEstimate(totalCents = known.sum(), priced = known.size, unpriced = prices.size - known.size)
+/** [lines] holds what each product costs in all, already multiplied by its quantity, or null. */
+fun estimateOf(lines: List<Long?>): PriceEstimate {
+  val known = lines.mapNotNull { total -> total?.takeIf { it > 0 } }
+  return PriceEstimate(totalCents = known.sum(), priced = known.size, unpriced = lines.size - known.size)
 }
 
 fun List<ListItem>.estimate(remembered: Map<String, Long>): PriceEstimate =
-  estimateOf(map { it.shownPrice(remembered)?.cents })
+  estimateOf(map { it.shownPrice(remembered)?.totalCents })
 
 /** Writes [cents] on the product [itemId], or removes its price when null; null when it no longer exists. */
 fun UserList.withItemPrice(itemId: Long, cents: Long?, now: Long): UserList? {
+  val item = items.firstOrNull { it.id == itemId } ?: return null
+  return withItemAmount(itemId, item.units, cents, now)
+}
+
+/**
+ * Writes the quantity [units] and the unit price [cents] (removed when null) on the product
+ * [itemId]; null when it no longer exists. One unit is stored as no quantity at all.
+ */
+fun UserList.withItemAmount(itemId: Long, units: Int, cents: Long?, now: Long): UserList? {
   if (items.none { it.id == itemId }) return null
+  val quantity = validQuantity(units).takeIf { it > 1 }
   return copy(items = items.map { item ->
-    if (item.id == itemId) item.copy(priceCents = validPrice(cents), updatedAt = now) else item.copy()
+    if (item.id == itemId) item.copy(priceCents = validPrice(cents), quantity = quantity, updatedAt = now) else item.copy()
   }.toMutableList())
 }
 

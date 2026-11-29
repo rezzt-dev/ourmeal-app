@@ -88,9 +88,7 @@ class ItemAdapter(
       holder.name.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
     }
     holder.name.alpha = if (item.isCompleted) 0.55f else 1f
-    holder.status.setText(
-      if (item.isCompleted) R.string.item_status_bought else R.string.item_status_pending
-    )
+    holder.status.text = statusText(holder.status, item, price)
     holder.status.setTextColor(
       ContextCompat.getColor(
         context,
@@ -116,8 +114,22 @@ class ItemAdapter(
     holder.delete.setOnClickListener { onDelete(item) }
   }
 
+  /** "Pendiente", followed by how many units and, when known, what one of them costs. */
+  private fun statusText(view: TextView, item: ListItem, price: ShownPrice?): String {
+    val context = view.context
+    val status = context.getString(if (item.isCompleted) R.string.item_status_bought else R.string.item_status_pending)
+    if (item.units <= 1) return status
+    val amount = if (price == null) {
+      context.resources.getQuantityString(R.plurals.quantity_units, item.units, item.units)
+    } else {
+      val unit = formatPrice(price.cents)
+      context.getString(R.string.price_unit_total, item.units, if (price.remembered) "\u2248\u00A0$unit" else unit)
+    }
+    return context.getString(R.string.item_status_with, status, amount)
+  }
+
   /**
-   * A product without a price shows only a tag; a remembered price is muted and marked as an
+   * The button shows what all the units cost. A product without a price shows only a tag; a remembered price is muted and marked as an
    * approximation, so it never reads as a price written in this list.
    */
   private fun bindPrice(button: MaterialButton, item: ListItem, price: ShownPrice?) {
@@ -127,18 +139,33 @@ class ItemAdapter(
     if (price == null) {
       button.text = null
       button.setIconResource(R.drawable.ic_price_tag)
-      button.contentDescription = context.getString(R.string.price_add_description, item.name)
+      button.contentDescription = if (item.units > 1) {
+        context.resources.getQuantityString(R.plurals.quantity_units_description, item.units, item.units, item.name)
+      } else {
+        context.getString(R.string.price_add_description, item.name)
+      }
       return
     }
-    val amount = formatPrice(price.cents)
+    val amount = formatPrice(price.totalCents)
     button.icon = null
     button.text = if (price.remembered) "\u2248\u00A0$amount" else amount
     button.setTextColor(ContextCompat.getColor(context, if (price.remembered) R.color.muted else R.color.ink))
-    button.contentDescription = context.getString(
-      if (price.remembered) R.string.price_remembered_description else R.string.price_edit_description,
-      item.name,
-      amount
-    )
+    button.contentDescription = if (price.units > 1) {
+      context.resources.getQuantityString(
+        if (price.remembered) R.plurals.price_remembered_description_units else R.plurals.price_edit_description_units,
+        price.units,
+        item.name,
+        formatPrice(price.cents),
+        price.units,
+        amount
+      )
+    } else {
+      context.getString(
+        if (price.remembered) R.string.price_remembered_description else R.string.price_edit_description,
+        item.name,
+        amount
+      )
+    }
   }
 
   override fun getItemCount(): Int = rows.size

@@ -289,14 +289,14 @@
   </plurals>
 
   <!-- Precios anotados -->
-  <string name="price_add_description">Anotar el precio de %1$s</string>
-  <string name="price_edit_description">%1$s cuesta %2$s. Cambiar el precio</string>
-  <string name="price_remembered_description">%1$s costó %2$s la última vez. Anotar el precio</string>
-  <string name="price_title">Precio de «%1$s»</string>
-  <string name="price_message">OurMeal lo recordará la próxima vez que lo pongas en una lista.</string>
-  <string name="price_message_remembered">La última vez costó %1$s. Cámbialo si ha subido o bajado.</string>
-  <string name="price_label">Precio</string>
-  <string name="price_helper">Por ejemplo: 1,25. Déjalo vacío para quitarlo.</string>
+  <string name="price_add_description">Anotar la cantidad o el precio de %1$s</string>
+  <string name="price_edit_description">%1$s cuesta %2$s. Cambiar la cantidad o el precio</string>
+  <string name="price_remembered_description">%1$s costó %2$s la última vez. Anotar la cantidad o el precio</string>
+  <string name="price_title">Cantidad y precio de «%1$s»</string>
+  <string name="price_message">Escribe lo que cuesta una unidad: OurMeal lo multiplica por la cantidad y lo recordará la próxima vez que lo pongas en una lista.</string>
+  <string name="price_message_remembered">La última vez una unidad costó %1$s. Cámbialo si ha subido o bajado.</string>
+  <string name="price_label">Precio por unidad</string>
+  <string name="price_helper">El precio de una sola unidad, por ejemplo 1,25. Déjalo vacío para quitarlo.</string>
   <string name="price_invalid">Escribe un importe con hasta dos decimales, por ejemplo 1,25</string>
   <string name="price_zero">El precio tiene que ser mayor que 0</string>
   <string name="price_too_large">Como máximo 9999,99 €</string>
@@ -306,6 +306,30 @@
   <string name="price_save_error">No se pudo guardar el precio. Inténtalo de nuevo.</string>
   <string name="price_memory_failed">El precio está anotado, pero no se pudo recordar para la próxima vez.</string>
   <string name="price_estimate">Total estimado: %1$s</string>
+  <string name="quantity_label">Cantidad</string>
+  <string name="quantity_less">Quitar una unidad</string>
+  <string name="quantity_more">Añadir una unidad</string>
+  <string name="quantity_saved">Cantidad guardada.</string>
+  <string name="item_with_quantity">%1$s × %2$d</string>
+  <string name="price_unit_total">%1$d × %2$s</string>
+  <string name="price_form_total">Total: %1$d × %2$s = %3$s</string>
+  <string name="item_status_with">%1$s · %2$s</string>
+  <plurals name="price_edit_description_units">
+    <item quantity="one">%1$s: %3$d unidad a %2$s, %4$s en total. Cambiar la cantidad o el precio</item>
+    <item quantity="other">%1$s: %3$d unidades a %2$s cada una, %4$s en total. Cambiar la cantidad o el precio</item>
+  </plurals>
+  <plurals name="price_remembered_description_units">
+    <item quantity="one">%1$s: %3$d unidad a unos %2$s, como la última vez. Anotar la cantidad o el precio</item>
+    <item quantity="other">%1$s: %3$d unidades a unos %2$s cada una, unos %4$s en total como la última vez. Anotar la cantidad o el precio</item>
+  </plurals>
+  <plurals name="quantity_units">
+    <item quantity="one">%d unidad</item>
+    <item quantity="other">%d unidades</item>
+  </plurals>
+  <plurals name="quantity_units_description">
+    <item quantity="one">%2$s: %1$d unidad. Anotar la cantidad o el precio</item>
+    <item quantity="other">%2$s: %1$d unidades. Anotar la cantidad o el precio</item>
+  </plurals>
   <string name="price_estimate_description_all">Total estimado de la lista: %1$s.</string>
   <string name="price_share_line">%1$s · %2$s</string>
   <string name="share_list_plain">Compartir sin precios</string>

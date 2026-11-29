@@ -82,6 +82,7 @@ cada producto tiene, junto a su papelera, un botón con una etiqueta:
 2. el precio aparece en la fila y, en la tarjeta de progreso, el total estimado de la lista con cuántos productos no tienen precio.
 3. la próxima vez que pongas ese producto en cualquier lista, la aplicación muestra el último precio que anotaste, atenuado y con el signo `≈`. tócalo para confirmarlo o cambiarlo.
 4. para quitar un precio, deja el campo vacío o toca `Quitar precio`. así también deja de recordarse.
+5. si necesitas más de una unidad, por ejemplo 4 bricks de caldo de pollo, usa los botones `−` y `+` de `Cantidad` en el mismo formulario. el precio se escribe siempre por unidad: la aplicación lo multiplica por la cantidad, muestra el cálculo bajo el campo y en la fila (`Pendiente · 4 × 1,20 €`) y suma el resultado al total. la cantidad se guarda aunque el producto no tenga precio.
 
 el total es una estimación: suma el precio anotado en la lista o, si no hay, el recordado. todo se calcula en el teléfono, sin conexión, y la moneda es siempre el euro.
 

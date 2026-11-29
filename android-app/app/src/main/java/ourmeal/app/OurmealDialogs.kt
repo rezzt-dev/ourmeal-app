@@ -163,6 +163,9 @@ private class FormParts(
   val message: TextView
 )
 
+/** A number a form keeps besides its text field, such as a quantity, so its draft survives too. */
+internal class FormCount(val get: () -> Int, val set: (Int) -> Unit)
+
 /** What an open form does, so it can be reopened for the same purpose after recreation. */
 internal enum class FormKind { CREATE, RENAME_LIST, RENAME_ITEM, DUPLICATE_LIST, PRICE_ITEM }
 
@@ -176,6 +179,7 @@ internal class CreationFormState(activity: AppCompatActivity) {
   private var input: TextInputEditText? = null
   private var kind = FormKind.CREATE
   private var targetId = NO_TARGET
+  private var count: FormCount? = null
 
   init {
     activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -190,6 +194,7 @@ internal class CreationFormState(activity: AppCompatActivity) {
           putInt("selection", input?.selectionStart ?: 0)
           putString("kind", kind.name)
           putLong("target", targetId)
+          count?.let { putInt("count", it.get()) }
         }
       } else pending ?: Bundle()
     }
@@ -212,20 +217,24 @@ internal class CreationFormState(activity: AppCompatActivity) {
     form: AlertDialog,
     field: TextInputEditText,
     formKind: FormKind = FormKind.CREATE,
-    target: Long = NO_TARGET
+    target: Long = NO_TARGET,
+    formCount: FormCount? = null
   ) {
     dialog = form
     input = field
     kind = formKind
     targetId = target
+    count = formCount
     pending?.let {
       field.setText(it.getString("text", ""))
       field.setSelection(it.getInt("selection").coerceIn(0, field.length()))
+      if (formCount != null && it.containsKey("count")) formCount.set(it.getInt("count"))
     }
     pending = null
     form.setOnDismissListener {
       dialog = null
       input = null
+      count = null
     }
   }
 
