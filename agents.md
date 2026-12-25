@@ -150,7 +150,7 @@ what the app does, according to the current code:
 - share the visible week's menu as text or as an image (`FileProvider` over `cacheDir/shared/`), copy a day or the previous week, and clear a day or the week, with undo.
 - rename lists and products from their `⋮` menu or with a long press, and uncheck all, remove bought products or duplicate a list, with undo; bulk changes never teach the shopping route.
 - write an optional price per product in euro cents, remember the last price of each product for later lists and show the list's estimated total with how many products have no price; prices are only shared, as text or in the image, when the user picks an option `con precios`.
-- keep every trip to the shop in `Mis compras` (opened from `Mis listas`), with its date, list, products, duration and noted spend, even after the list is deleted, and repeat any trip as a new pending list with one tap and undo.
+- keep every trip to the shop in `Mis compras` (the `Compras` section), with its date, list, products, duration and noted spend, even after the list is deleted, and repeat any trip as a new pending list with one tap and undo.
 - show today's lunch and dinner in the `Menú de hoy` home screen widget, which opens the menu on today; it needs no permission and sends no notification.
 
 proposed features not implemented yet are specified in `.docs/new-features/`; never present them as existing until they are implemented and verified. main audience: families, couples, people organizing their diet and anyone replacing paper lists with a tidier flow.
@@ -161,7 +161,7 @@ proposed features not implemented yet are specified in `.docs/new-features/`; ne
 
 ### CORE
 - **kotlin** with coroutines through `lifecycleScope` (`androidx.lifecycle:lifecycle-runtime-ktx`) for background reads and writes.
-- **androidx**: core ktx, appcompat (forced dark mode), activity (`enableEdgeToEdge`).
+- **androidx**: core ktx, appcompat (day and night themes), activity (`enableEdgeToEdge`).
 - **material components** (`com.google.android.material:material` 1.12.0): buttons, cards, fields, dialogs, snackbars, `MaterialDatePicker`.
 - **xml views with view binding**; no jetpack compose.
 
@@ -196,8 +196,8 @@ ourmeal-app/
 │           │   ├── AndroidManifest.xml   # 5 activities, today widget receiver, file provider, no permissions, allowBackup=true
 │           │   ├── assets/licenses/      # OFL texts of bricolage grotesque and source sans 3
 │           │   ├── java/ourmeal/app/
-│           │   │   ├── OurmealApplication.kt   # forces MODE_NIGHT_YES: one palette on every device
 │           │   │   ├── MainActivity.kt         # weekly menu board, launcher entry point
+│           │   │   ├── MainNavigation.kt       # sections bar or rail shared by the menu, lists and purchases
 │           │   │   ├── MealSuggestions.kt      # suggestion strip and repeat hint of one meal field
 │           │   │   ├── MenuShoppingActivity.kt # turns a week's dishes into list products
 │           │   │   ├── ListActivity.kt         # shopping lists
@@ -211,8 +211,8 @@ ourmeal-app/
 │           │   │   ├── ListImage.kt            # off-screen paper-note image of a shopping list
 │           │   │   ├── ScreenUi.kt             # loading, empty and error panels
 │           │   │   ├── UiFeedback.kt           # themed snackbars
-│           │   │   ├── UiMotion.kt             # short transitions honouring system animation settings
-│           │   │   ├── ScreenInsets.kt         # system bars, cutouts and keyboard insets
+│           │   │   ├── UiMotion.kt             # short transitions and row slides honouring system animation settings
+│           │   │   ├── ScreenInsets.kt         # system bars that follow the theme, cutouts and keyboard insets
 │           │   │   ├── controller/
 │           │   │   │   ├── DataManager.kt           # user_lists.json, merge of menu products
 │           │   │   │   ├── MealDataManager.kt       # meal_plans.json
@@ -235,7 +235,7 @@ ourmeal-app/
 │           │   │       ├── ItemPrice.kt, PurchaseHistory.kt         # prices in cents, remembered prices, trips
 │           │   │       ├── TodayMenu.kt                             # lunch and dinner of one date
 │           │   │       └── ShoppingRoute.kt                         # learned shopping route
-│           │   └── res/        # color, drawable, font (variable ttf), layout + layout-w600dp-land, values + values-w600dp-land, xml
+│           │   └── res/        # color, drawable, font (variable ttf), layout + layout-w600dp-land, menu, values + values-night, values-w600dp, values-w600dp-land, values-h480dp, xml
 │           ├── test/java/ourmeal/app/         # junit 4 unit tests of the models
 │           └── androidTest/java/ourmeal/app/  # instrumented tests + AppDataSandbox rule
 ├── .docs/
@@ -318,7 +318,7 @@ all commands run from `android-app/` (jdk 17 or newer, as required by agp 8.6).
 ### DESIGN, EXPERIENCE AND ACCESSIBILITY
 for any visual work, load the applicable skills from `.docs/skills/` first and follow their mandatory checks.
 
-- design from ourmeal's context and existing visual system (`res/values/colors.xml`, `res/values/themes.xml`); avoid generic or off-brand interfaces.
+- design from ourmeal's context and existing visual system (`res/values/colors.xml`, `res/values-night/colors.xml`, `res/values/themes.xml`); avoid generic or off-brand interfaces.
 - use native android and material controls, screen headings with `android:accessibilityHeading` and texts in `res/values/strings.xml`.
 - guarantee full navigation with talkback and a physical keyboard, visible focus, useful `contentDescription`s and decorative icons hidden from accessibility.
 - meet at least wcag 2.2 level aa, including `4.5:1` contrast for normal text and `3:1` for large text and component outlines.
@@ -360,7 +360,7 @@ el módulo `android-app/` contiene la aplicación android.
 
 ### COVERAGE
 - **unit:** `DishHistoryTest` (dish records, habitual suggestions), `DishMemoryTest`, `ItemPriceTest`, `MenuDishTest`, `ModelTest` (`UserList`, `WeeklyMeals`), `PurchaseHistoryTest`, `ShoppingDraftTest`, `ShoppingMergeTest`, `ShoppingRouteTest`, `SuggestionSettingsTest`, `TodayMenuTest`, `WeekUtilsTest`.
-- **instrumented:** `CreationFormTest` (empty names not submitted, draft survives recreation, dark theme forced), `ItemPriceFlowTest`, `MealSuggestionsTest`, `MenuShoppingTest`, `PurchaseHistoryFlowTest`, `ShoppingRouteOrderTest`, `TodayMenuWidgetTest` (what the widget opens), `ExampleInstrumentedTest` (real `applicationId` `app.ourmeat`). how the widget is drawn by a launcher is checked by hand.
+- **instrumented:** `CreationFormTest` (empty names not submitted, draft survives recreation), `MarkedOrderTest` (marked products wait before moving), `SystemThemeTest` (theme follows the system, state kept, same shared images), `MainNavigationTest` (section changes, back, writes that survive leaving), `ItemPriceFlowTest`, `MealSuggestionsTest`, `MenuShoppingTest`, `PurchaseHistoryFlowTest`, `ShoppingRouteOrderTest`, `TodayMenuWidgetTest` (what the widget opens), `ExampleInstrumentedTest` (real `applicationId` `app.ourmeat`). how the widget is drawn by a launcher is checked by hand.
 - instrumented tests that read or write app data must use the `AppDataSandbox` rule, which moves the device's files aside and restores them at the end.
 - the instrumented tests avoid espresso input injection, which is incompatible with api 37; real touch, keyboard and scrolling are covered by manual emulator checks.
 
@@ -384,8 +384,17 @@ each feature owns one json file in `filesDir`, written atomically with `AtomicFi
 ### 2. A DAMAGED FILE IS NEVER OVERWRITTEN
 `DishSuggestionManager`, `DishMemoryManager`, `ShoppingRouteManager` and the `JsonDocument` managers (`PurchaseHistoryManager`, `ProductPriceManager`) return an empty value when the file does not exist and fail (ioexception / null / false) when it cannot be read; the screen then disables the dependent feature instead of writing over data the user may still need.
 
-### 3. ONE DARK THEME
-`OurmealApplication` forces `MODE_NIGHT_YES`, so every device shows the same palette (`Theme.Ourmeal`, based on `Theme.Material3.Dark.NoActionBar`) regardless of the system theme.
+### 3. LIGHT AND DARK THEMES
+`Theme.Ourmeal` (based on `Theme.Material3.DayNight.NoActionBar`) follows the system, with no selector of its own and no dynamic color. light and shared colors live in `res/values/colors.xml`, dark ones in `res/values-night/colors.xml`.
+
+- fills and text have separate colors: `brand` and `sage` only fill; orange or green text, icons and borders use `brand_text` and `sage_text`; content over `brand` uses `on_brand`.
+- `brand_outline` and `list_card_outline` are borders that only show in light; they are transparent in dark.
+- shared images always use the dark configuration (`UI_MODE_NIGHT_YES`), and the widget sets its colors by resource so the launcher can switch them.
+
+#### SECTIONS AND MARKED PRODUCTS
+- `MainNavigation` adds the bar, or the rail from 600 dp, to the three section activities. the back stack is the menu alone or the menu and one section. list detail and shopping preparation have no bar.
+- a section can close right after a tap, so its writes run in `NonCancellable + Dispatchers.IO`.
+- in `ListDetailActivity`, a marked product is saved at once but keeps its row for 800 ms (`heldOrder`). show any other change through `showItems()`, which settles the order first.
 
 ### 4. TEXT COMPARISON
 `normalizeName()` trims and collapses spaces; `matchKey()` compares ignoring case, accents and spacing while keeping `ñ`. duplicate detection (manual and from the menu) and suggestions both use it.

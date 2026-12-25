@@ -28,7 +28,7 @@ dependencias declaradas en `android-app/app/build.gradle.kts`:
 | dependencia | uso |
 |---|---|
 | `androidx.core:core-ktx` | extensiones de kotlin para android |
-| `androidx.appcompat:appcompat` | compatibilidad de actividades y modo oscuro forzado |
+| `androidx.appcompat:appcompat` | compatibilidad de actividades y temas claro y oscuro |
 | `com.google.android.material:material` | componentes material 3: botones, tarjetas, campos, diálogos, snackbars y calendario |
 | `androidx.activity:activity` | modo de pantalla completa (`enableEdgeToEdge`) |
 | `androidx.lifecycle:lifecycle-runtime-ktx` | `lifecycleScope` para las corrutinas de cada pantalla |
@@ -49,6 +49,7 @@ el código de `app/src/main/java/ourmeal/app/` sigue una separación sencilla de
   - `MenuShoppingActivity`: preparación de la compra a partir de los platos de una semana.
   - `ListActivity`: listas de la compra.
   - `ListDetailActivity`: productos de una lista, ordenados según el recorrido de compra cuando el usuario lo sigue, con su precio y el total estimado. `PurchaseLog` registra en el historial lo que se marca y `PriceForm.kt` abre el formulario de precio.
+  - `MainNavigation`: barra inferior, o carril lateral desde 600 dp de ancho, que comparten `MainActivity`, `ListActivity` y `PurchaseHistoryActivity`. la pila es siempre el menú o el menú más una sección.
   - `PurchaseHistoryActivity`: `Mis compras`, el historial de viajes a la tienda con la acción de repetir una compra.
   - `TodayMenuWidget`: widget de la pantalla de inicio con el menú de hoy. es un `AppWidgetProvider` no exportado con `RemoteViews` adaptables (`widget_today_menu_compact.xml` y `widget_today_menu_wide.xml`) y estilos propios, porque el lanzador lo dibuja fuera del tema de la aplicación.
 - **utilidades de interfaz compartidas**: `OurmealDialogs.kt` (diálogos y formularios de creación), `ScreenUi.kt` (estados de carga, vacío y error), `UiFeedback.kt` (snackbars), `UiMotion.kt` (transiciones que respetan la configuración del sistema) y `ScreenInsets.kt` (márgenes de barras de sistema y teclado).
@@ -57,8 +58,9 @@ el código de `app/src/main/java/ourmeal/app/` sigue una separación sencilla de
 
 - vistas xml clásicas, sin jetpack compose.
 - view binding en todas las pantallas, sin `findViewById()` salvo en los `ViewHolder` de los adaptadores.
-- tema único oscuro (`Theme.Ourmeal`, basado en `Theme.Material3.Dark.NoActionBar`), forzado en `OurmealApplication` con independencia del tema del teléfono.
-- colores en `res/values/colors.xml`, estilos en `res/values/themes.xml` y textos, plurales y descripciones accesibles en `res/values/strings.xml`.
+- temas claro y oscuro (`Theme.Ourmeal`, basado en `Theme.Material3.DayNight.NoActionBar`) que siguen al sistema, sin selector propio ni color dinámico. las imágenes compartidas usan siempre la paleta oscura.
+- un producto marcado se guarda al momento y espera 800 ms antes de deslizarse a su sitio.
+- colores claros y comunes en `res/values/colors.xml` y oscuros en `res/values-night/colors.xml`, estilos en `res/values/themes.xml` y textos, plurales y descripciones accesibles en `res/values/strings.xml`.
 - tipografías variables en `res/font/`: `bricolage_grotesque_display` para titulares, `bricolage_grotesque` para títulos y `source_sans_3` para la interfaz. cada familia xml fija los ejes de peso y tamaño óptico de su fichero `*_variable.ttf`, y los tamaños de la escala viven en `res/values/dimens.xml`, con variantes en `res/values-land/`.
 - variantes de dos columnas de todas las pantallas en `res/layout-w600dp-land/`; una ventana horizontal más estrecha usa la de una columna.
 
@@ -69,10 +71,10 @@ el código de `app/src/main/java/ourmeal/app/` sigue una separación sencilla de
 - el widget lee `meal_plans.json` con el mismo bloqueo que la aplicación, fuera del hilo principal y sin escribirlo nunca. se redibuja tras cada guardado de la semana actual, al abrir la aplicación, al cambiar la hora, la zona horaria o el idioma, y con una alarma inexacta que no despierta el dispositivo tras la medianoche, así que no necesita el permiso de alarmas exactas.
 - cada fichero se escribe con `AtomicFile`, de modo que una interrupción deja la versión anterior o la nueva, nunca un fichero a medias.
 - cada gestor serializa sus operaciones con un bloqueo de proceso para que los ciclos de lectura, cambio y escritura sean atómicos entre pantallas.
-- las lecturas y escrituras se hacen en `Dispatchers.IO`, también el guardado automático del menú.
+- las lecturas y escrituras se hacen en `Dispatchers.IO`, también el guardado automático del menú. las escrituras de listas y compras terminan aunque se cierre la pantalla (`NonCancellable`).
 - la copia de seguridad automática de android está activa (`android:allowBackup="true"`) con las reglas por defecto.
 
 ## PRUEBAS
 
 - **unitarias** (`app/src/test/java/ourmeal/app/`): progreso de listas, días de la semana, normalización de nombres, cálculo de semanas iso y, para preparar la compra, agrupación de platos, memoria de ingredientes, borrador de la pantalla y fusión de productos sin duplicados; para el recorrido de compra, aprendizaje por viajes, descarte de marcados rápidos en casa, orden de los productos y saneado del fichero (`ShoppingRouteTest`); lectura, formato, memoria y total de precios (`ItemPriceTest`), viajes del historial de compras (`PurchaseHistoryTest`) y menú de un día (`TodayMenuTest`).
-- **instrumentadas** (`app/src/androidTest/java/ourmeal/app/`): contexto de la aplicación, formularios de creación, tema oscuro el recorrido completo de preparar la compra (`MenuShoppingTest`) el orden de una lista según el recorrido aprendido (`ShoppingRouteOrderTest`), los precios de una lista (`ItemPriceFlowTest`), el historial de compras (`PurchaseHistoryFlowTest`) y la apertura del menú desde el widget (`TodayMenuWidgetTest`). el dibujo del widget en un lanzador real se comprueba a mano. las pruebas que abren pantallas con datos (`CreationFormTest`, `MenuShoppingTest`, `ShoppingRouteOrderTest`) usan la regla `AppDataSandbox` para no leer ni sobrescribir los datos reales del dispositivo.
+- **instrumentadas** (`app/src/androidTest/java/ourmeal/app/`): contexto de la aplicación, formularios de creación, tema del sistema (`SystemThemeTest`), cambios de sección (`MainNavigationTest`), espera al marcar productos (`MarkedOrderTest`), el recorrido completo de preparar la compra (`MenuShoppingTest`), el orden de una lista según el recorrido aprendido (`ShoppingRouteOrderTest`), los precios de una lista (`ItemPriceFlowTest`), el historial de compras (`PurchaseHistoryFlowTest`) y la apertura del menú desde el widget (`TodayMenuWidgetTest`). el dibujo del widget en un lanzador real se comprueba a mano. las pruebas que abren pantallas con datos (`CreationFormTest`, `MenuShoppingTest`, `ShoppingRouteOrderTest`) usan la regla `AppDataSandbox` para no leer ni sobrescribir los datos reales del dispositivo.

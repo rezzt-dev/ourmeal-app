@@ -164,7 +164,8 @@ class TodayMenuWidget : AppWidgetProvider() {
     /** An empty meal reads "Sin planificar" in the muted color, so it never looks like a dish. */
     private fun RemoteViews.showDish(context: Context, id: Int, dish: String, lines: Int) {
       setTextViewText(id, dish.ifEmpty { context.getString(R.string.widget_unplanned) })
-      setTextColor(id, context.getColor(if (dish.isEmpty()) R.color.muted else R.color.ink))
+      // By resource, so the launcher follows a change of theme without waiting for a refresh.
+      setColor(id, "setTextColor", if (dish.isEmpty()) R.color.muted else R.color.ink)
       setInt(id, "setMaxLines", lines)
     }
 

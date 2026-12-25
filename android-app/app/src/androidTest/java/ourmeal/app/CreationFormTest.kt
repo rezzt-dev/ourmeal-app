@@ -1,10 +1,8 @@
 package ourmeal.app
 
-import android.content.res.Configuration
 import android.view.View
 import android.view.inspector.WindowInspector
 import android.widget.EditText
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.ourmeat.R
@@ -46,17 +44,6 @@ class CreationFormTest {
         assertEquals(6, input.selectionStart)
         assertTrue(dialogView<View>(android.R.id.button1).isEnabled)
         dialogView<View>(android.R.id.button2).performClick()
-      }
-    }
-  }
-
-  @Test
-  fun appUsesItsDarkThemeIndependentlyOfDeviceSetting() {
-    ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-      scenario.onActivity {
-        assertEquals(AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.getDefaultNightMode())
-        assertEquals(Configuration.UI_MODE_NIGHT_YES,
-          it.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
       }
     }
   }

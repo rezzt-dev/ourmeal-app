@@ -1,0 +1,5 @@
+<resources>
+
+  <bool name="navigation_rail">true</bool>
+
+</resources>

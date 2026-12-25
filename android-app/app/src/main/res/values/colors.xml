@@ -1,20 +1,35 @@
 <resources>
-  <color name="canvas">#121212</color>
-  <color name="surface">#20221D</color>
-  <color name="surface_raised">#292C25</color>
+
+  <!-- MISMO VALOR EN LOS DOS TEMAS: RELLENOS DE LA MARCA Y LO QUE VA SOBRE SALVIA, CREMA O BLANCO -->
+
   <color name="brand">#FA9154</color>
-  <color name="brand_pressed">#FFAC79</color>
+  <color name="on_brand">#121212</color>
   <color name="sage">#C7DAB4</color>
   <color name="sage_deep">#9AAD8C</color>
   <color name="cream">#F3F4EF</color>
   <color name="cream_muted">#515B48</color>
   <color name="cream_deep">#35492D</color>
   <color name="cream_track">#D5DCD0</color>
-  <color name="ink">#FAFAFA</color>
   <color name="dark_ink">#22291E</color>
-  <color name="muted">#B8B8B8</color>
-  <color name="outline">#4C5048</color>
-  <color name="hairline">#33FFFFFF</color>
-  <color name="error">#FFB4AB</color>
-  <color name="input_border">#858A7F</color>
+
+  <!-- TEMA CLARO: EL OSCURO ESTA EN VALUES-NIGHT -->
+
+  <color name="canvas">#F6F7F2</color>
+  <color name="surface">#FFFFFF</color>
+  <color name="surface_raised">#ECEFE6</color>
+  <color name="ink">#1B1F18</color>
+  <color name="muted">#555B4F</color>
+  <color name="brand_pressed">#F27E3C</color>
+  <color name="brand_text">#9C420F</color>
+  <color name="on_brand_text">#FFFFFF</color>
+  <color name="brand_outline">#9C420F</color>
+  <color name="sage_text">#46603A</color>
+  <color name="icon_soft">#5F7352</color>
+  <color name="list_card">#FFFFFF</color>
+  <color name="list_card_outline">#747B6C</color>
+  <color name="input_border">#747B6C</color>
+  <color name="outline">#C5CABD</color>
+  <color name="hairline">#24000000</color>
+  <color name="error">#B3261E</color>
+
 </resources>

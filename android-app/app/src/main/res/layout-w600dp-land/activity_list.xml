@@ -28,39 +28,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-      <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-          android:id="@+id/btnBackToMain"
-          style="@style/Widget.Ourmeal.Button.Text.Muted"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-        android:layout_marginStart="-8dp"
-          android:text="@string/back_to_menu"
-          app:icon="@drawable/ic_arrow_back"
-          app:iconTint="@color/muted" />
-
-        <Space
-          android:layout_width="0dp"
-          android:layout_height="0dp"
-          android:layout_weight="1" />
-
-        <com.google.android.material.button.MaterialButton
-          android:id="@+id/btnOpenPurchases"
-          style="@style/Widget.Ourmeal.Button.Text"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:layout_marginStart="8dp"
-          android:contentDescription="@string/purchases_open_description"
-          android:layout_marginEnd="-8dp"
-          android:text="@string/purchases_open"
-          app:icon="@drawable/ic_history" />
-      </LinearLayout>
-
       <TextView
         style="@style/TextAppearance.Ourmeal.Label"
         android:layout_width="match_parent"
@@ -105,7 +72,7 @@
           android:layout_toStartOf="@id/tvListCount"
           android:layout_marginEnd="12dp"
           android:ellipsize="end"
-          android:maxLines="1"
+          android:maxLines="2"
           android:text="@string/lists_section_title" />
 
         <TextView
@@ -115,7 +82,7 @@
           android:layout_height="wrap_content"
           android:layout_alignParentEnd="true"
           android:layout_centerVertical="true"
-          android:textColor="@color/sage" />
+          android:textColor="@color/sage_text" />
       </RelativeLayout>
 
       <com.google.android.material.button.MaterialButton

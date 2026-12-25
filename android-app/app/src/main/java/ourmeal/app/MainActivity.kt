@@ -2,7 +2,6 @@ package ourmeal.app
 
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.Handler
@@ -12,8 +11,6 @@ import android.text.TextWatcher
 import android.view.Menu
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
@@ -102,13 +99,9 @@ class MainActivity : AppCompatActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-      navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-    )
+    enableThemedEdgeToEdge()
     binding = ActivityMainBinding.inflate(layoutInflater)
-    setContentView(binding.root)
-    binding.root.applyScreenInsets()
+    MainNavigation(this, MainSection.MENU, binding.root) { binding.mainScroll.smoothScrollTo(0, 0) }
     dataManager = MealDataManager(this)
     suggestionManager = DishSuggestionManager(this)
     currentWeekId = savedInstanceState?.getString(STATE_WEEK_ID) ?: WeekUtils.getCurrentWeekId()
@@ -121,9 +114,6 @@ class MainActivity : AppCompatActivity() {
     binding.weekBar.btnPreviousWeek.setOnClickListener { changeWeek(WeekUtils.getPreviousWeek(currentWeekId)) }
     binding.weekBar.btnNextWeek.setOnClickListener { changeWeek(WeekUtils.getNextWeek(currentWeekId)) }
     binding.weekBar.btnToday.setOnClickListener { goToToday() }
-    binding.btnOpenLists.setOnClickListener {
-      startActivity(Intent(this, ListActivity::class.java))
-    }
     binding.weekBar.btnOpenCalendar.setOnClickListener { openWeekPicker() }
     binding.btnPrepareShopping.setOnClickListener { openShoppingPrep() }
     binding.btnShareMenu.setOnClickListener { showShareOptions(it) }
@@ -319,10 +309,10 @@ class MainActivity : AppCompatActivity() {
   }
 
   private fun updateChipStates() {
-    val brand = ContextCompat.getColor(this, R.color.brand)
+    val brand = ContextCompat.getColor(this, R.color.brand_text)
     val ink = ContextCompat.getColor(this, R.color.ink)
     val muted = ContextCompat.getColor(this, R.color.muted)
-    val onBrand = ContextCompat.getColor(this, R.color.canvas)
+    val onBrand = ContextCompat.getColor(this, R.color.on_brand)
 
     dayChips.forEachIndexed { index, chip ->
       val selected = index == selectedDayIndex
@@ -347,7 +337,7 @@ class MainActivity : AppCompatActivity() {
     }
     dayChips.forEachIndexed { index, chip ->
       val tint = ColorStateList.valueOf(
-        ContextCompat.getColor(this, if (index == selectedDayIndex) R.color.canvas else R.color.sage)
+        ContextCompat.getColor(this, if (index == selectedDayIndex) R.color.on_brand else R.color.sage_text)
       )
       chip.binding.dotLunch.backgroundTintList = tint
       chip.binding.dotDinner.backgroundTintList = tint
@@ -945,9 +935,9 @@ class MainActivity : AppCompatActivity() {
   )
 
   private enum class SaveStatus(@StringRes val label: Int, @ColorRes val dotColor: Int) {
-    Idle(R.string.save_idle, R.color.sage_deep),
-    Saving(R.string.save_saving, R.color.brand),
-    Saved(R.string.save_saved, R.color.sage),
+    Idle(R.string.save_idle, R.color.icon_soft),
+    Saving(R.string.save_saving, R.color.brand_text),
+    Saved(R.string.save_saved, R.color.sage_text),
     Error(R.string.save_error, R.color.error)
   }
 

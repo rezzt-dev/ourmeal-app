@@ -14,16 +14,6 @@
     android:paddingEnd="@dimen/screen_gutter"
     android:paddingTop="@dimen/space_s">
 
-    <com.google.android.material.button.MaterialButton
-      android:id="@+id/btnBackToLists"
-      style="@style/Widget.Ourmeal.Button.Text.Muted"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_marginStart="-8dp"
-      android:text="@string/back_to_lists"
-      app:icon="@drawable/ic_arrow_back"
-      app:iconTint="@color/muted" />
-
     <!-- The heading scrolls away with the rows, so a short window still shows them. -->
     <androidx.coordinatorlayout.widget.CoordinatorLayout
       android:layout_width="match_parent"
@@ -86,7 +76,7 @@
               style="@style/TextAppearance.Ourmeal.Label"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:textColor="@color/sage" />
+              android:textColor="@color/sage_text" />
           </LinearLayout>
         </LinearLayout>
       </com.google.android.material.appbar.AppBarLayout>

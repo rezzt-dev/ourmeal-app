@@ -33,6 +33,14 @@
 
   <dimen name="screen_gutter">20dp</dimen>
 
+  <!-- BARRA DE SECCIONES: MAS BAJA EN VENTANAS DE MENOS DE 480 DP DE ALTO -->
+
+  <dimen name="section_bar_height">60dp</dimen>
+  <dimen name="section_padding_top">6dp</dimen>
+  <dimen name="section_padding_bottom">6dp</dimen>
+  <dimen name="section_indicator_height">26dp</dimen>
+  <dimen name="section_rail_width">80dp</dimen>
+
   <!-- WIDGET DE LA PANTALLA DE INICIO -->
 
   <dimen name="widget_padding">16dp</dimen>

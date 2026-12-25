@@ -48,6 +48,12 @@ class DataManager(context: Context) {
     }
   }
 
+  /** Adds [list] to the stored ones, which another screen may have changed meanwhile. */
+  fun addList(list: UserList): Boolean = synchronized(FILE_LOCK) {
+    val lists = try { loadLists() } catch (_: IOException) { return false }
+    saveLists(listOf(list) + lists)
+  }
+
   fun updateList(updatedList: UserList): Boolean = synchronized(FILE_LOCK) {
     val lists = try { loadLists().toMutableList() } catch (_: IOException) { return false }
     val index = lists.indexOfFirst { it.id == updatedList.id }

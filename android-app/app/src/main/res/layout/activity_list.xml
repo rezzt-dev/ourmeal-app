@@ -14,39 +14,6 @@
     android:paddingEnd="@dimen/screen_gutter"
     android:paddingTop="@dimen/space_s">
 
-    <LinearLayout
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:gravity="center_vertical"
-      android:orientation="horizontal">
-
-      <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnBackToMain"
-        style="@style/Widget.Ourmeal.Button.Text.Muted"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="-8dp"
-        android:text="@string/back_to_menu"
-        app:icon="@drawable/ic_arrow_back"
-        app:iconTint="@color/muted" />
-
-      <Space
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-      <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnOpenPurchases"
-        style="@style/Widget.Ourmeal.Button.Text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_s"
-        android:layout_marginEnd="-8dp"
-        android:contentDescription="@string/purchases_open_description"
-        android:text="@string/purchases_open"
-        app:icon="@drawable/ic_history" />
-    </LinearLayout>
-
     <!-- The heading scrolls away with the rows, so a short window still shows them. -->
     <androidx.coordinatorlayout.widget.CoordinatorLayout
       android:layout_width="match_parent"
@@ -109,7 +76,7 @@
               style="@style/TextAppearance.Ourmeal.Label"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:textColor="@color/sage" />
+              android:textColor="@color/sage_text" />
           </LinearLayout>
         </LinearLayout>
       </com.google.android.material.appbar.AppBarLayout>

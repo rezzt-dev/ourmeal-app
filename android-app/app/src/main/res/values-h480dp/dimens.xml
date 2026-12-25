@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <dimen name="section_bar_height">80dp</dimen>
+  <dimen name="section_padding_top">12dp</dimen>
+  <dimen name="section_padding_bottom">14dp</dimen>
+  <dimen name="section_indicator_height">32dp</dimen>
+
+</resources>

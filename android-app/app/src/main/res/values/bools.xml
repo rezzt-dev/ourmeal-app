@@ -1,0 +1,11 @@
+<resources>
+
+  <!-- ICONOS OSCUROS EN LAS BARRAS DEL SISTEMA -->
+
+  <bool name="light_system_bars">true</bool>
+
+  <!-- SECCIONES: BARRA INFERIOR, O CARRIL LATERAL EN VENTANAS ANCHAS -->
+
+  <bool name="navigation_rail">false</bool>
+
+</resources>

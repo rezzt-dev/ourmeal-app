@@ -12,7 +12,7 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:indeterminate="true"
-    app:indicatorColor="@color/brand"
+    app:indicatorColor="@color/brand_text"
     app:trackColor="@color/surface_raised"
     app:trackThickness="3dp" />
 

@@ -7,7 +7,7 @@ cuaderno de seguimiento del pulido visual y de experiencia de la aplicación and
 - **última revisión:** 2026-12-25.
 - **tecnología:** kotlin con vistas xml, view binding y material 3; `minSdk` 34, `targetSdk` 35. no se ha migrado nada, ni se han añadido dependencias, ni se ha cambiado el formato de los datos, el `applicationId` o la firma.
 - **alcance:** las seis pantallas y sus formularios, con datos desechables en un emulador con android api 37.
-- **estado general:** los flujos principales funcionan sin pérdidas de datos conocidas. quedan tres mejoras aprobadas en [en duda](#en-duda) y comprobaciones que el emulador no permitía en [pendiente](#pendiente).
+- **estado general:** los flujos principales funcionan sin pérdidas de datos conocidas. las tres mejoras aprobadas están hechas; quedan las comprobaciones de [pendiente](#pendiente).
 - **guía aplicada:** `.docs/skills/impeccable/`. la ruta `.docs/agent-skills/` citada en la petición no existe; su equivalente es `.docs/skills/`.
 
 ### RECORRIDOS
@@ -22,6 +22,7 @@ cuaderno de seguimiento del pulido visual y de experiencia de la aplicación and
 | eliminar un producto | papelera y confirmación | `⋮`, `Eliminar` y `Deshacer` disponible |
 | cambiar un nombre | pulsación larga, sin pista visible | `⋮` y `Cambiar nombre`; la pulsación larga sigue |
 | volver a la semana actual | botón de hoy | igual, `Volver a hoy` solo en otra semana |
+| ir del menú a mis compras | dos toques, pasando por mis listas | un toque en la barra |
 
 ### INVENTARIO
 
@@ -31,7 +32,7 @@ cuaderno de seguimiento del pulido visual y de experiencia de la aplicación and
 | selector de días | `layout/day_selector_chip.xml` | pulido |
 | sugerencias y aviso de repetición | `MealSuggestions.kt` | pulido |
 | copiar o vaciar | `MainActivity.kt` | sin verificar visualmente; lo cubre `MenuToolsTest.kt` |
-| selector de fecha | `ThemeOverlay.Ourmeal.Calendar` | pulido (2026-11-23) |
+| selector de fecha | `ThemeOverlay.Ourmeal.Calendar` | pulido en los dos temas |
 | mis listas | `layout/activity_list.xml`, `layout/item_list.xml` | pulido |
 | detalle de lista | `layout/activity_list_detail.xml`, `layout/item_list_item.xml` | pulido |
 | recorrido de compra | `layout/view_route_order.xml` | pulido |
@@ -40,12 +41,13 @@ cuaderno de seguimiento del pulido visual y de experiencia de la aplicación and
 | formularios de nombre y de precio | `OurmealDialogs.kt`, `PriceForm.kt` | pulido, también en horizontal con teclado |
 | confirmaciones | `ThemeOverlay.Ourmeal.DestructiveDialog` | pulido |
 | menús emergentes | `themes.xml` | pulido |
-| carga, vacío y error | `layout/view_loading.xml`, `layout/view_state_panel.xml` | carga y vacío pulidos; error sin verificar en esta revisión |
+| carga, vacío y error | `layout/view_loading.xml`, `layout/view_state_panel.xml` | pulido en los dos temas |
 | compartir como texto | `Sharing.kt`, `ListDetailActivity.kt` | pulido |
-| compartir como imagen | `ListImage.kt`, `layout/view_menu_share_card.xml` | sin cambios; solo cubierto por pruebas |
-| widget `Menú de hoy` | `TodayMenuWidget.kt` | sin cambios; sin verificar visualmente |
-| icono y arranque | `mipmap-*`, `themes.xml` | sin cambios; sin verificar en esta revisión |
-| tema claro | no existe | pendiente, especificado |
+| compartir como imagen | `ListImage.kt`, `layout/view_menu_share_card.xml` | igual en los dos temas; solo cubierto por pruebas |
+| widget `Menú de hoy` | `TodayMenuWidget.kt` | verificado en el lanzador, tamaño ancho, en los dos temas |
+| icono y arranque | `mipmap-*`, `themes.xml` | icono sin cambios; arranque claro verificado |
+| tema claro | `values/colors.xml`, `values-night/colors.xml` | pulido |
+| barra y carril de secciones | `MainNavigation.kt` | pulido |
 
 ## PENDIENTE
 
@@ -59,6 +61,9 @@ no hay nada conocido con esta prioridad.
 - **android 14 y 15, sin verificar.** solo había imágenes de emulador más recientes, así que falta probar el `minSdk` 34 y la versión objetivo.
 - **actualizar desde la beta publicada, sin verificar.** la actualización se probó con el apk compilado antes de estos cambios y la misma firma de depuración, no con el apk que tienen los usuarios.
 
+- **el teclado tapa el plato en el móvil en horizontal.** al escribir en el menú solo queda a la vista la cabecera del día. ya ocurría antes de añadir el carril.
+- **prueba intermitente en `ListReuseFlowTest`, causa sin encontrar.** a veces falla con «activity has been destroyed already» al abrir la pantalla: antes en `removingBoughtAsksFirstAndUndoPutsThemBackInPlace` y el 2026-12-25 en `uncheckingEverythingTeachesNothingAndCanBeUndone`. después pasó seis veces seguidas y en la suite final.
+
 ### BAJA
 
 - **recorte de cámara físico, sin verificar.** se respetan los márgenes del sistema, pero no se ha probado con distintos recortes.
@@ -71,16 +76,34 @@ sin decisiones abiertas. el mantenedor las resolvió el 2026-12-25:
 
 | tema | decisión |
 | --- | --- |
-| tema claro | aprobado, sin implementar |
-| barra inferior con menú, listas y compras | aprobada, sin implementar |
-| espera y animación al reordenar un producto marcado | aprobadas, sin implementar |
+| tema claro | hecho |
+| barra inferior con menú, listas y compras | hecho |
+| espera y animación al reordenar un producto marcado | hecho |
 | color dinámico | descartado: se conserva la identidad de la marca |
 | ver toda la semana, mover un plato, autocompletar productos | descartados por ahora |
 | dos paneles en tableta vertical y antetítulos en naranja | se quedan como están |
 
-lo aprobado se especifica en `.docs/new-features/tema-claro-navegacion-y-reordenado.md`.
+lo hecho y sus desviaciones se detallan en `.docs/new-features/tema-claro-navegacion-y-reordenado.md`.
 
 ## HECHO
+
+### 2026-12-25: TEMA CLARO, NAVEGACION Y REORDENADO
+
+| cambio | motivo | cómo se ha verificado |
+| --- | --- | --- |
+| los productos marcados esperan 800 ms y se deslizan a su sitio | otro producto ocupaba el hueco bajo el dedo | grabación con toques reales en una lista de 100 y `MarkedOrderTest.kt` |
+| tema claro que sigue al sistema | la aplicación era siempre oscura | capturas de las seis pantallas, formularios, vacío y error, y `SystemThemeTest.kt` |
+| barra inferior o carril con tres secciones | mis compras quedaba a dos toques | grabación de los cambios, gesto de atrás y `MainNavigationTest.kt` |
+| la barra se dibuja ya medida | el indicador faltaba un instante al cambiar de sección | grabación en vertical y en horizontal |
+
+**comprobaciones**
+
+- tema oscuro frente al apk anterior: el detalle es idéntico; menú, listas y compras solo cambian por la cabecera retirada, la barra y el suavizado de bordes (7 niveles de 255 como máximo).
+- tamaños en los dos temas: 320, 360 y 411 dp, letra hasta el 200 %, horizontal, tableta y 411 × 480 dp; gestos y tres botones.
+- actualización sobre el apk anterior: `user_lists.json`, `meal_plans.json` y `purchase_history.json` idénticos.
+- 123 pruebas unitarias y 83 instrumentadas correctas; lint solo avisa de versiones.
+
+![antes, después en oscuro y después en claro](tema-claro-antes-despues.png)
 
 ### 2026-12-25
 

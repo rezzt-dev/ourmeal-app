@@ -4,8 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.View
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
@@ -15,6 +13,7 @@ import app.ourmeat.R
 import app.ourmeat.databinding.ActivityListBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ourmeal.app.controller.DataManager
@@ -37,24 +36,18 @@ class ListActivity : AppCompatActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     creationForm = CreationFormState(this)
-    enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-      navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-    )
+    enableThemedEdgeToEdge()
     binding = ActivityListBinding.inflate(layoutInflater)
-    setContentView(binding.root)
-    binding.root.applyScreenInsets()
+    MainNavigation(this, MainSection.LISTS, binding.root) {
+      binding.recyclerViewLists.scrollToTop(binding.headerBar)
+    }
     dataManager = DataManager(this)
 
     adapter = ListAdapter(onOpen = ::openList, onRename = ::showRenameDialog, onMore = ::showRowActions)
     binding.recyclerViewLists.layoutManager = LinearLayoutManager(this)
     binding.recyclerViewLists.adapter = adapter
     binding.tvScreenTitle.setTwoToneTitle(R.string.lists_title_first, R.string.lists_title_second)
-    binding.btnBackToMain.setOnClickListener { finish() }
     binding.btnAddList.setOnClickListener { showCreateDialog() }
-    binding.btnOpenPurchases.setOnClickListener {
-      startActivity(Intent(this, PurchaseHistoryActivity::class.java))
-    }
     loadLists()
   }
 
@@ -162,7 +155,7 @@ class ListActivity : AppCompatActivity() {
 
     lifecycleScope.launch {
       val list = UserList(nextListId(), name, mutableListOf(), System.currentTimeMillis())
-      val saved = withContext(Dispatchers.IO) { dataManager.saveLists(listOf(list) + lists) }
+      val saved = withContext(NonCancellable + Dispatchers.IO) { dataManager.addList(list) }
       if (isFinishing || isDestroyed) return@launch
       setSaving(false)
       form.setBusy(false)
@@ -276,7 +269,7 @@ class ListActivity : AppCompatActivity() {
   private fun renameList(listId: Long, from: String, to: String, onResult: (Boolean) -> Unit) {
     setSaving(true)
     lifecycleScope.launch {
-      val saved = withContext(Dispatchers.IO) { dataManager.renameList(listId, to) }
+      val saved = withContext(NonCancellable + Dispatchers.IO) { dataManager.renameList(listId, to) }
       if (isFinishing || isDestroyed) return@launch
       setSaving(false)
       if (saved) {
@@ -310,7 +303,7 @@ class ListActivity : AppCompatActivity() {
     if (isSaving) return
     setSaving(true)
     lifecycleScope.launch {
-      val deleted = withContext(Dispatchers.IO) { dataManager.deleteList(list.id) }
+      val deleted = withContext(NonCancellable + Dispatchers.IO) { dataManager.deleteList(list.id) }
       if (isFinishing || isDestroyed) return@launch
       setSaving(false)
       if (!deleted) {
@@ -341,7 +334,7 @@ class ListActivity : AppCompatActivity() {
     if (lists.any { it.id == list.id }) return
     setSaving(true)
     lifecycleScope.launch {
-      val saved = withContext(Dispatchers.IO) { dataManager.saveLists(lists + list) }
+      val saved = withContext(NonCancellable + Dispatchers.IO) { dataManager.addList(list) }
       if (isFinishing || isDestroyed) return@launch
       setSaving(false)
       if (!saved) {

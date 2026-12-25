@@ -1,24 +1,26 @@
 package ourmeal.app
 
+import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.Menu
+import android.view.MotionEvent
 import android.view.View
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import app.ourmeat.R
 import app.ourmeat.databinding.ActivityListDetailBinding
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -84,6 +86,12 @@ class ListDetailActivity : AppCompatActivity() {
   private var route: ShoppingRoute? = null
   private val routeMutex = Mutex()
   private var isBindingRoute = false
+  /** Ids in the order on screen while marked products wait to move; null when none waits. */
+  private var heldOrder: List<Long>? = null
+  private val heldMarks = mutableSetOf<Long>()
+  private var moveJob: Job? = null
+  private var isTouching = false
+  private val itemAnimator = SlideItemAnimator()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -91,10 +99,7 @@ class ListDetailActivity : AppCompatActivity() {
     showMenuResult = savedInstanceState == null && intent.hasExtra(EXTRA_ADDED_COUNT)
     showDuplicated = savedInstanceState == null && intent.getBooleanExtra(EXTRA_DUPLICATED, false)
     showRepeated = savedInstanceState == null && intent.getBooleanExtra(EXTRA_REPEATED, false)
-    enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-      navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-    )
+    enableThemedEdgeToEdge()
     binding = ActivityListDetailBinding.inflate(layoutInflater)
     setContentView(binding.root)
     binding.root.applyScreenInsets()
@@ -112,6 +117,7 @@ class ListDetailActivity : AppCompatActivity() {
     )
     binding.recyclerViewItems.layoutManager = LinearLayoutManager(this)
     binding.recyclerViewItems.adapter = adapter
+    binding.recyclerViewItems.itemAnimator = itemAnimator
     // A list made again from a past trip goes back to the history it was opened from.
     if (intent.getBooleanExtra(EXTRA_FROM_PURCHASES, false)) binding.btnBack.setText(R.string.purchases_open)
     binding.btnBack.setOnClickListener { finish() }
@@ -123,8 +129,24 @@ class ListDetailActivity : AppCompatActivity() {
     loadList()
   }
 
+  /** Settled out of sight, so the list does not start moving when the user comes back. */
+  override fun onStop() {
+    settleOrder(animate = false)
+    super.onStop()
+  }
+
+  /** Marked products wait for the finger to leave the screen before they move. */
+  override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+    when (event.actionMasked) {
+      MotionEvent.ACTION_DOWN -> isTouching = true
+      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> isTouching = false
+    }
+    return super.dispatchTouchEvent(event)
+  }
+
   private fun loadList() {
     loadJob?.cancel()
+    releaseOrder()
     currentList = null
     renderLoading()
     loadJob = lifecycleScope.launch {
@@ -221,7 +243,7 @@ class ListDetailActivity : AppCompatActivity() {
     binding.tvListTitle.text = list.name
     binding.progressCard.isVisible = true
     binding.actionBar.isVisible = true
-    adapter.submitList(displayedItems(list))
+    showItems(list)
     updateSummary()
   }
 
@@ -327,6 +349,7 @@ class ListDetailActivity : AppCompatActivity() {
       form.showError(getString(R.string.item_name_required))
       return false
     }
+    settleOrder()
     val key = matchKey(name)
     val duplicate = displayedItems(list).indexOfFirst { matchKey(it.name) == key }
     if (duplicate >= 0) {
@@ -336,9 +359,8 @@ class ListDetailActivity : AppCompatActivity() {
     }
     val item = ListItem(nextItemId(list), name, false, System.currentTimeMillis())
     list.items.add(0, item)
-    val shown = displayedItems(list)
-    adapter.submitList(shown)
-    binding.recyclerViewItems.scrollToPosition(shown.indexOfFirst { it.id == item.id }.coerceAtLeast(0))
+    showItems(list)
+    binding.recyclerViewItems.scrollToPosition(displayedItems(list).indexOfFirst { it.id == item.id }.coerceAtLeast(0))
     updateSummary()
     form.continueWithNext(getString(R.string.item_added_next, name))
 
@@ -348,7 +370,7 @@ class ListDetailActivity : AppCompatActivity() {
       if (saved || isFinishing || isDestroyed) return@launch
       currentList?.let { current ->
         current.items.removeAll { it.id == item.id }
-        adapter.submitList(displayedItems(current))
+        showItems(current)
         updateSummary()
       }
       form.giveBack(name)
@@ -384,18 +406,26 @@ class ListDetailActivity : AppCompatActivity() {
     val item = list.items.firstOrNull { it.id == adapterItem.id } ?: return
     if (item.isCompleted == completed) return
     val previousUpdatedAt = item.updatedAt
-    val shownAt = displayedItems(list).indexOfFirst { it.id == item.id }
+    holdOrder(item.id)
     item.isCompleted = completed
     item.updatedAt = System.currentTimeMillis()
     val markedAt = item.updatedAt
     submitKeepingScroll(list)
     updateSummary()
-    keepKeyboardPlace(shownAt, item.id)
     val snapshot = list.snapshot()
 
     // The rows stay enabled meanwhile: several products can be marked as fast as they are tapped.
     lifecycleScope.launch {
-      val saved = writeList(snapshot)
+      var saved = false
+      // What the mark teaches is written with it, even if the screen closes meanwhile.
+      val learned = withContext(NonCancellable) {
+        saved = writeList(snapshot)
+        if (!saved) return@withContext null
+        val price = item.shownPrice(rememberedPrices.orEmpty())?.cents
+        val bought = PurchasedItem(item.id, item.name, price, markedAt, quantity = item.quantity)
+        purchases.marked(list.id, list.name, bought, bought = completed)
+        learnRoute(item.name, completed, markedAt)
+      }
       if (isFinishing || isDestroyed) return@launch
       if (!saved) {
         val current = currentList ?: return@launch
@@ -409,24 +439,96 @@ class ListDetailActivity : AppCompatActivity() {
         showMessage(getString(R.string.item_toggle_error))
         return@launch
       }
-      learnRoute(item.name, completed, markedAt)
-      val price = item.shownPrice(rememberedPrices.orEmpty())?.cents
-      val bought = PurchasedItem(item.id, item.name, price, markedAt, quantity = item.quantity)
-      purchases.marked(list.id, list.name, bought, bought = completed)
+      if (learned != null) showLearned(learned)
     }
   }
 
-  /** A keyboard user stays at the same row when the product they marked moves down the list. */
-  private fun keepKeyboardPlace(position: Int, movedId: Long) {
-    if (binding.root.isInTouchMode || position < 0) return
-    val shown = displayedItems(currentList ?: return)
-    if (shown.getOrNull(position)?.id == movedId) return
-    // Rows are enabled again on the next layout; only then can they take focus.
-    binding.recyclerViewItems.doOnNextLayout {
-      binding.recyclerViewItems.findViewHolderForAdapterPosition(position.coerceAtMost(shown.lastIndex))
-        ?.itemView?.findViewById<View>(R.id.cbItemCompleted)?.requestFocus()
+  // ESPERA ANTES DE REORDENAR
+
+  /**
+   * Keeps every row where it is while the user marks products, so none lands under the finger.
+   * Each mark starts the wait again; then all of them move at once.
+   */
+  private fun holdOrder(markedId: Long) {
+    if (route?.sortByRoute != true) return
+    if (heldOrder == null) heldOrder = adapter.shownIds()
+    heldMarks += markedId
+    moveJob?.cancel()
+    moveJob = lifecycleScope.launch {
+      delay(MOVE_DELAY_MS)
+      while (isTouching || binding.recyclerViewItems.scrollState != RecyclerView.SCROLL_STATE_IDLE) {
+        delay(MOVE_RETRY_MS)
+      }
+      settleOrder()
     }
   }
+
+  /** Forgets the held order without redrawing; whoever calls it shows the list again. */
+  private fun releaseOrder() {
+    moveJob?.cancel()
+    moveJob = null
+    heldOrder = null
+    heldMarks.clear()
+  }
+
+  /** Moves the products that were waiting to their final place. */
+  private fun settleOrder(animate: Boolean = true) {
+    if (heldOrder == null) return
+    val marked = heldMarks.toSet()
+    releaseOrder()
+    val list = currentList ?: return
+    val recycler = binding.recyclerViewItems
+    itemAnimator.isReordering = true
+    if (!animate) recycler.itemAnimator = null
+    recycler.doOnNextLayout {
+      itemAnimator.isReordering = false
+      if (!animate) recycler.post { recycler.itemAnimator = itemAnimator }
+    }
+    keepFocusPlace(marked, displayedItems(list))
+    submitKeepingScroll(list)
+  }
+
+  /** Every other change shows the list in its final order at once. */
+  private fun showItems(list: UserList) {
+    releaseOrder()
+    adapter.submitList(displayedItems(list))
+  }
+
+  /**
+   * Keyboard and screen reader focus stay at the same row when the product they [marked] moves
+   * to its place in [next], instead of following it to the end of the list.
+   *
+   * Lint advises against moving screen reader focus. Here it only stays where it already was:
+   * without this it would jump to the end of the list with the product.
+   */
+  @SuppressLint("AccessibilityFocus")
+  private fun keepFocusPlace(marked: Set<Long>, next: List<ListItem>) {
+    val recycler = binding.recyclerViewItems
+    fun leavesItsPlace(row: View): Boolean {
+      val id = recycler.getChildItemId(row)
+      return id in marked && next.getOrNull(recycler.getChildAdapterPosition(row))?.id != id
+    }
+    val keyboardRow = recycler.focusedChild?.takeIf { !recycler.isInTouchMode && leavesItsPlace(it) }
+    val rows = (0 until recycler.childCount).map(recycler::getChildAt)
+    val readRow = rows.firstOrNull { it.accessibilityFocused() != null && leavesItsPlace(it) }
+    val keyboardPlace = keyboardRow?.let(recycler::getChildAdapterPosition)
+    val readPlace = readRow?.let(recycler::getChildAdapterPosition)
+    val readId = readRow?.accessibilityFocused()?.id ?: View.NO_ID
+    if (keyboardPlace == null && readPlace == null) return
+    recycler.doOnNextLayout {
+      fun rowAt(position: Int) = recycler.findViewHolderForAdapterPosition(position)?.itemView
+      keyboardPlace?.let(::rowAt)?.findViewById<View>(R.id.cbItemCompleted)?.requestFocus()
+      readPlace?.let(::rowAt)?.let { row ->
+        val target = if (readId == View.NO_ID) row else row.findViewById(readId) ?: row
+        target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+      }
+    }
+  }
+
+  /** The view of this row with screen reader focus: the row itself or one of its controls. */
+  private fun View.accessibilityFocused(): View? =
+    if (isAccessibilityFocused) this
+    else ITEM_CONTROLS.firstNotNullOfOrNull { id -> findViewById<View>(id)?.takeIf { it.isAccessibilityFocused } }
 
   /** The visible way to what a long press does and to the rest of what a product allows. */
   private fun showItemActions(item: ListItem, anchor: View) {
@@ -456,7 +558,7 @@ class ListDetailActivity : AppCompatActivity() {
     if (index < 0) return
     setSaving(true)
     list.items.removeAt(index)
-    adapter.submitList(displayedItems(list))
+    showItems(list)
     updateSummary()
     val snapshot = list.snapshot()
 
@@ -466,7 +568,7 @@ class ListDetailActivity : AppCompatActivity() {
       setSaving(false)
       if (!saved) {
         list.items.add(index.coerceAtMost(list.items.size), item)
-        adapter.submitList(displayedItems(list))
+        showItems(list)
         updateSummary()
         binding.rootDetail.showSnackbar(
           message = getString(R.string.item_delete_error),
@@ -492,7 +594,7 @@ class ListDetailActivity : AppCompatActivity() {
     if (list.items.any { it.id == item.id }) return
     setSaving(true)
     list.items.add(index.coerceAtMost(list.items.size), item)
-    adapter.submitList(displayedItems(list))
+    showItems(list)
     updateSummary()
     val snapshot = list.snapshot()
     lifecycleScope.launch {
@@ -501,7 +603,7 @@ class ListDetailActivity : AppCompatActivity() {
       setSaving(false)
       if (!saved) {
         list.items.remove(item)
-        adapter.submitList(displayedItems(list))
+        showItems(list)
         updateSummary()
         binding.rootDetail.showSnackbar(
           message = getString(R.string.item_save_error),
@@ -651,6 +753,7 @@ class ListDetailActivity : AppCompatActivity() {
   private fun showList(list: UserList) {
     currentList = list
     binding.tvListTitle.text = list.name
+    releaseOrder()
     submitKeepingScroll(list)
     updateSummary()
   }
@@ -1049,20 +1152,32 @@ class ListDetailActivity : AppCompatActivity() {
     return if (route?.sortByRoute == true) list.items.inRouteOrder(route) else list.items.toList()
   }
 
+  /** The final order, or the one held on screen while marked products wait to move. */
+  private fun itemsOnScreen(list: UserList): List<ListItem> {
+    val held = heldOrder ?: return displayedItems(list)
+    val places = held.withIndex().associate { (index, id) -> id to index }
+    return displayedItems(list).sortedBy { places[it.id] ?: held.size }
+  }
+
   /**
    * The list keeps its scroll by position: otherwise it would follow a marked product down to
-   * the bought ones and hide the next pending ones.
+   * the bought ones and hide the next pending ones. Restoring the layout's saved state would do
+   * the same, but it turns off the animation of the rows that enter or leave the screen.
    */
   private fun submitKeepingScroll(list: UserList) {
-    val layout = binding.recyclerViewItems.layoutManager ?: return adapter.submitList(displayedItems(list))
-    val scroll = layout.onSaveInstanceState()
-    adapter.submitList(displayedItems(list))
-    layout.onRestoreInstanceState(scroll)
+    val recycler = binding.recyclerViewItems
+    val layout = recycler.layoutManager as LinearLayoutManager
+    val first = layout.getChildAt(0)
+    if (first != null) {
+      val top = layout.getDecoratedTop(first) - (first.layoutParams as RecyclerView.LayoutParams).topMargin
+      layout.scrollToPositionWithOffset(layout.getPosition(first), top - recycler.paddingTop)
+    }
+    adapter.submitList(itemsOnScreen(list))
   }
 
   private fun refreshItems() {
     val list = currentList ?: return
-    adapter.submitList(displayedItems(list))
+    showItems(list)
     updateSummary()
   }
 
@@ -1097,16 +1212,20 @@ class ListDetailActivity : AppCompatActivity() {
   }
 
   /** Every product marked or put back teaches the route, whichever order is on screen. */
-  private fun learnRoute(name: String, completed: Boolean, at: Long) {
-    if (route == null) return
+  private suspend fun learnRoute(name: String, completed: Boolean, at: Long): RouteChange? {
+    if (route == null) return null
     val key = matchKey(name)
-    writeRoute({ if (completed) it.tick(key, at) else it.untick(key, at) }) { result ->
-      val saved = result?.route ?: return@writeRoute
-      val shown = route ?: return@writeRoute
-      // The sort choice may have its own write pending; take only what this one learned.
-      route = shown.copy(stops = saved.stops, trip = saved.trip)
-      if (saved.stops != shown.stops) refreshItems()
-    }
+    return storeRoute { if (completed) it.tick(key, at) else it.untick(key, at) }
+  }
+
+  /** Not a change of its own: products still waiting to move keep waiting. */
+  private fun showLearned(learned: RouteChange) {
+    val shown = route ?: return
+    // The sort choice may have its own write pending; take only what this one learned.
+    route = shown.copy(stops = learned.route.stops, trip = learned.route.trip)
+    if (learned.route.stops == shown.stops) return
+    currentList?.let(::submitKeepingScroll)
+    updateSummary()
   }
 
   /** Applied at once and rolled back if it cannot be saved. */
@@ -1176,12 +1295,14 @@ class ListDetailActivity : AppCompatActivity() {
   /** Route writes keep their call order and finish even if the screen goes away meanwhile. */
   private fun writeRoute(change: (ShoppingRoute) -> RouteChange, onResult: (RouteChange?) -> Unit) {
     lifecycleScope.launch {
-      val result = withContext(NonCancellable) {
-        routeMutex.withLock { withContext(Dispatchers.IO) { routeManager.update(change) } }
-      }
+      val result = storeRoute(change)
       if (isFinishing || isDestroyed) return@launch
       onResult(result)
     }
+  }
+
+  private suspend fun storeRoute(change: (ShoppingRoute) -> RouteChange): RouteChange? = withContext(NonCancellable) {
+    routeMutex.withLock { withContext(Dispatchers.IO) { routeManager.update(change) } }
   }
 
   private class LoadedList(val list: UserList?, val route: RouteChange?, val prices: Map<String, Long>?)
@@ -1194,6 +1315,10 @@ class ListDetailActivity : AppCompatActivity() {
     const val EXTRA_DUPLICATED = "DUPLICATED"
     const val EXTRA_REPEATED = "REPEATED"
     const val EXTRA_FROM_PURCHASES = "FROM_PURCHASES"
+    /** How long a marked product stays in its row, counted from the last mark. */
+    private const val MOVE_DELAY_MS = 800L
+    private const val MOVE_RETRY_MS = 50L
+    private val ITEM_CONTROLS = listOf(R.id.cbItemCompleted, R.id.btnItemPrice, R.id.btnItemActions)
     private const val ACTION_RENAME = 1
     private const val ACTION_UNCHECK_ALL = 2
     private const val ACTION_REMOVE_BOUGHT = 3

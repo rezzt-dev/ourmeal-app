@@ -1,10 +1,7 @@
 package ourmeal.app
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -13,6 +10,7 @@ import app.ourmeat.R
 import app.ourmeat.databinding.ActivityPurchaseHistoryBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ourmeal.app.controller.DataManager
@@ -33,6 +31,7 @@ import java.time.LocalDate
  */
 class PurchaseHistoryActivity : AppCompatActivity() {
   private lateinit var binding: ActivityPurchaseHistoryBinding
+  private lateinit var navigation: MainNavigation
   private lateinit var historyManager: PurchaseHistoryManager
   private lateinit var dataManager: DataManager
   private lateinit var adapter: PurchaseTripAdapter
@@ -48,13 +47,11 @@ class PurchaseHistoryActivity : AppCompatActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-      navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-    )
+    enableThemedEdgeToEdge()
     binding = ActivityPurchaseHistoryBinding.inflate(layoutInflater)
-    setContentView(binding.root)
-    binding.root.applyScreenInsets()
+    navigation = MainNavigation(this, MainSection.PURCHASES, binding.root) {
+      binding.recyclerViewPurchases.scrollToTop(binding.headerBar)
+    }
     historyManager = PurchaseHistoryManager(this)
     dataManager = DataManager(this)
     text = PurchaseText(this)
@@ -64,7 +61,6 @@ class PurchaseHistoryActivity : AppCompatActivity() {
     binding.recyclerViewPurchases.layoutManager = LinearLayoutManager(this)
     binding.recyclerViewPurchases.adapter = adapter
     binding.tvScreenTitle.setTwoToneTitle(R.string.purchases_title_first, R.string.purchases_title_second)
-    binding.btnBackToLists.setOnClickListener { finish() }
     loadHistory()
   }
 
@@ -143,7 +139,7 @@ class PurchaseHistoryActivity : AppCompatActivity() {
       body = getString(R.string.purchases_empty_body),
       icon = R.drawable.ic_basket,
       actionLabel = getString(R.string.back_to_lists_action),
-      onAction = ::finish
+      onAction = { navigation.open(MainSection.LISTS) }
     )
   }
 
@@ -175,7 +171,7 @@ class PurchaseHistoryActivity : AppCompatActivity() {
     val dateLabel = text.dateLabel(LocalDate.now())
     val listName = text.listName(trip)
     lifecycleScope.launch {
-      val outcome = withContext(Dispatchers.IO) {
+      val outcome = withContext(NonCancellable + Dispatchers.IO) {
         val taken = try { dataManager.loadLists().map { it.name } } catch (_: IOException) { null }
         if (taken == null) MergeOutcome.Failed
         else dataManager.createListWithItems(repeatListName(listName, taken, dateLabel), names)
@@ -235,7 +231,7 @@ class PurchaseHistoryActivity : AppCompatActivity() {
     setSaving(true)
     lifecycleScope.launch {
       val now = System.currentTimeMillis()
-      val stored = withContext(Dispatchers.IO) { historyManager.update { change(it.settle(now)) } }
+      val stored = withContext(NonCancellable + Dispatchers.IO) { historyManager.update { change(it.settle(now)) } }
       if (isFinishing || isDestroyed) return@launch
       setSaving(false)
       if (stored != null) {

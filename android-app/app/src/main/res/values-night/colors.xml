@@ -1,0 +1,23 @@
+<resources>
+
+  <!-- TEMA OSCURO -->
+
+  <color name="canvas">#121212</color>
+  <color name="surface">#20221D</color>
+  <color name="surface_raised">#292C25</color>
+  <color name="ink">#FAFAFA</color>
+  <color name="muted">#B8B8B8</color>
+  <color name="brand_pressed">#FFAC79</color>
+  <color name="brand_text">#FA9154</color>
+  <color name="on_brand_text">#121212</color>
+  <color name="brand_outline">#00000000</color>
+  <color name="sage_text">#C7DAB4</color>
+  <color name="icon_soft">#9AAD8C</color>
+  <color name="list_card">#F3F4EF</color>
+  <color name="list_card_outline">#00000000</color>
+  <color name="input_border">#858A7F</color>
+  <color name="outline">#4C5048</color>
+  <color name="hairline">#33FFFFFF</color>
+  <color name="error">#FFB4AB</color>
+
+</resources>

@@ -37,7 +37,7 @@ private const val TORN_TOOTH_HEIGHT_DP = 8f
 
 /**
  * Draws a list as a paper note on the app's dark background, with some products written crooked
- * at random. The size does not depend on the phone's density or font scale, because whoever
+ * at random. It does not depend on the phone's density, font scale or theme, because whoever
  * receives the image has another phone. Must run on the main thread because it inflates views.
  */
 internal fun Context.renderListCard(
@@ -52,6 +52,7 @@ internal fun Context.renderListCard(
       Configuration().apply {
         fontScale = 1f
         densityDpi = DisplayMetrics.DENSITY_XXHIGH
+        uiMode = Configuration.UI_MODE_NIGHT_YES
       }
     )
   }

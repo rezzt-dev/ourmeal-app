@@ -38,9 +38,15 @@ cuando la semana tenga algún plato, toca `Preparar la compra` bajo el menú:
 
 la aplicación recuerda los ingredientes que escribes para cada plato. la próxima vez que lo planifiques aparecerán con la etiqueta `Ingredientes recordados` y solo tendrás que revisarlos. si sales sin añadir después de escribir ingredientes, la aplicación te pide confirmación.
 
+### MOVERTE POR LA APLICACION
+
+la barra inferior tiene tres secciones: `Menú`, `Listas` y `Compras`. en pantallas anchas o con el móvil en horizontal aparece a un lado. toca la sección en la que ya estás para subir al principio, y usa el gesto de atrás para volver al menú.
+
+la aplicación se ve clara u oscura según el tema de tu teléfono.
+
 ### TUS LISTAS DE LA COMPRA
 
-desde el menú, toca `Mis listas` para ver todas tus listas:
+toca `Listas` en la barra para ver todas tus listas:
 
 1. toca `Nueva lista` y ponle un nombre fácil de reconocer, como `compra de la semana`. la lista se abre al momento.
 2. toca una lista para abrirla.
@@ -53,7 +59,7 @@ cada lista muestra su fecha de creación, cuántos productos tiene y cuántos es
 dentro de una lista:
 
 1. toca `Añadir` y escribe el producto. si ya está en la lista, aunque lo escribas con mayúsculas o tildes distintas, la aplicación te avisa y no lo repite. el formulario sigue abierto para escribir el siguiente; cuando acabes, toca `Listo`, que también añade lo que quede escrito.
-2. mientras compras, toca un producto o su casilla para marcarlo como comprado. el progreso de la parte superior se actualiza.
+2. mientras compras, toca un producto o su casilla para marcarlo como comprado. el progreso de la parte superior se actualiza. si sigues tu recorrido, el producto espera un momento y después baja al final.
 3. para quitar un producto, toca `⋮` y elige `Eliminar`. justo después puedes tocar `Deshacer`.
 
 ### TU RECORRIDO POR LA TIENDA
@@ -90,7 +96,7 @@ el total es una estimación: suma el precio anotado en la lista o, si no hay, el
 
 cada vez que marcas productos de una lista, ourmeal guarda la compra: la fecha, la lista, los productos en el orden en que los cogiste, la duración y lo que costaron si anotaste sus precios. la compra se conserva aunque después borres la lista, quites los comprados o la desmarques entera.
 
-1. en `Mis listas`, toca `Mis compras` arriba a la derecha.
+1. toca `Compras` en la barra.
 2. cada compra muestra los primeros productos; toca la flecha para ver todos, con su precio.
 3. toca `Repetir esta compra` para crear una lista nueva con los mismos productos, todos pendientes. se abre al momento y justo después puedes tocar `Deshacer`. si ya tienes una lista con ese nombre, la nueva lleva la fecha de hoy.
 4. para borrar una compra del historial, toca su papelera y confírmalo. justo después puedes tocar `Deshacer`; tus listas no cambian.

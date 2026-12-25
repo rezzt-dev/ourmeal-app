@@ -5,12 +5,15 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
+import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import androidx.core.content.FileProvider
+import app.ourmeat.R
 import app.ourmeat.databinding.ItemMenuShareDayBinding
 import app.ourmeat.databinding.ViewMenuShareCardBinding
 import kotlinx.coroutines.Dispatchers
@@ -92,10 +95,13 @@ internal suspend fun Context.prepareSharedImage(fileName: String, render: () -> 
 
 /**
  * Draws the week as a cream card with the app's type, off screen, ready to be shared as an
- * image. Must run on the main thread because it inflates views.
+ * image that looks the same in both themes. Must run on the main thread because it inflates views.
  */
 internal fun Context.renderMenuCard(weekRange: String, days: List<SharedDay>): Bitmap {
-  val inflater = LayoutInflater.from(this)
+  val fixed = ContextThemeWrapper(this, R.style.Theme_Ourmeal).apply {
+    applyOverrideConfiguration(Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES })
+  }
+  val inflater = LayoutInflater.from(fixed)
   val card = ViewMenuShareCardBinding.inflate(inflater)
   card.tvShareWeek.text = weekRange
   days.forEach { day ->

@@ -6,13 +6,25 @@
 
 | campo | valor |
 |---|---|
-| estado | pendiente de implementar; decisiones confirmadas por el mantenedor el 2026-12-25 |
+| estado | implementada el 2026-12-25, sin commit; decisiones confirmadas por el mantenedor el mismo día |
 | ámbito | aplicación android en `android-app/` |
 | punto de partida | `main` en `2f6bf00` **más los cambios sin commit** del rediseño del 2026-12-25 |
 | origen | dudas de `.docs/agent-docs/ui-ux-audit.md` |
 
 > [!IMPORTANT]
 > comprueba `git status` antes de empezar. si el rediseño aún no tiene commit, el árbol contiene trabajo que no es tuyo: no lo descartes, no uses `git stash`, `git checkout` ni `git reset`, y edita encima. si no encuentras `res/layout/view_week_bar.xml`, el rediseño no está en tu copia: detente y avisa.
+
+## DESVIACIONES Y RESULTADO
+
+- **bordes solo en claro:** se añaden `brand_outline` (`#9C420F`) y `list_card_outline` (`#747B6C`), transparentes en oscuro.
+- **`OurmealApplication.kt`:** se elimina, porque se quedaba sin función.
+- **filas que entran por el borde:** se deslizan con las demás; por defecto aparecían tarde.
+- **recorrido aprendido:** se guarda junto con el marcado, porque al salir enseguida se perdía.
+- **`DataManager.addList()`:** crear o restaurar una lista ya no reescribe el fichero con una copia en memoria.
+- **barra:** sus textos crecen con la letra, que material deja fija, y el primer dibujo espera a que esté medida para que no parpadee.
+- **títulos en horizontal:** `Mis listas` y `Compras recientes` admiten dos líneas, porque con la letra al 200 % se cortaban junto al carril.
+
+**sin verificar:** talkback real (solo foco y nombres accesibles mediante pruebas), android 14 y 15, un teléfono físico y la actualización desde la beta publicada. el resultado de las pruebas está en `.docs/agent-docs/ui-ux-audit.md`.
 
 ## DECISIONES TOMADAS
 

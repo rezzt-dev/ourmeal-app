@@ -76,7 +76,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/menu_shopping_remembered"
-        android:textColor="@color/sage"
+        android:textColor="@color/sage_text"
         android:visibility="gone" />
 
       <com.google.android.material.chip.ChipGroup

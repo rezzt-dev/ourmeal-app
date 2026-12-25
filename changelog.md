@@ -55,6 +55,10 @@
 - mostrar en cada día del selector dos puntos, llenos si la comida o la cena están planificadas y vacíos si no.
 - añadir en `.docs/new-features/` la especificación del tema claro, la navegación inferior y el reordenado suave de productos.
 - añadir `QuickListEditingTest.kt` para los marcados y altas en cadena, el borrado con deshacer, las teclas del menú y el formulario en horizontal.
+- añadir un tema claro con la paleta de la marca; la aplicación, el arranque y el widget siguen el tema del teléfono, y las imágenes compartidas salen iguales en los dos.
+- añadir una barra inferior con `Menú`, `Listas` y `Compras`, que pasa a ser un carril lateral en ventanas de 600 dp o más (`MainNavigation.kt`).
+- añadir `MarkedOrderTest.kt`, `SystemThemeTest.kt` y `MainNavigationTest.kt` para la espera al marcar, el tema del sistema y los cambios de sección.
+- volver al menú con el gesto de atrás desde `Listas` o `Compras`, y subir al principio al tocar la sección en la que ya se está.
 
 #### CAMBIOS
 - exigir español de españa y conservar `ñ` y `Ñ`, incluso en formatos que pidan escribir sin acentos
@@ -117,6 +121,9 @@
 - abreviar el rango de la semana cuando no cambia de mes, contar los platos planificados y nombrar el producto eliminado en el aviso.
 - mostrar el indicador de carga solo cuando la espera supera los 300 ms, para evitar parpadeos.
 - actualizar `agents.md`, `.docs/info-project/` y `.docs/agent-docs/ui-ux-audit.md` con los nuevos flujos y el resultado de la revisión visual.
+- esperar 800 ms antes de recolocar los productos marcados y deslizarlos a su sitio, para no marcar otro por error; la espera se reinicia con cada toque.
+- separar en `values/colors.xml` y `values-night/colors.xml` los colores de relleno de los de texto, que antes compartían nombre.
+- actualizar `agents.md`, `.docs/info-project/`, `.docs/agent-docs/ui-ux-audit.md` y la especificación de `.docs/new-features/` con el tema claro, la navegación y el reordenado, con una captura comparativa de los temas.
 
 #### CORREGIDO
 - corrige la prueba instrumentada de contexto para comparar el `applicationId` real `app.ourmeat` y homogeneizar sus finales de línea.
@@ -134,6 +141,9 @@
 - corregir los formularios en horizontal, donde el teclado tapaba el campo y sus botones.
 - corregir los menús emergentes, que usaban el morado de material en lugar de la paleta.
 - corregir el botón de preparar la compra, que decía `Añadir 0 productos` cuando no había ninguno nuevo.
+- corregir los cambios de listas y compras que podían perderse al salir de la pantalla justo después de tocar.
+- corregir el recorrido aprendido, que podía no guardarse al marcar un producto y salir enseguida.
+- corregir la creación de listas, que podía sobrescribir cambios recientes con una copia antigua.
 
 #### ELIMINADO
 - retira la estructura Android anterior ubicada directamente en la raiz del repositorio para sustituirla por la nueva organizacion en `android-app/`.
@@ -142,6 +152,7 @@
 - retira `project-web/` y sus dependencias, paginas, estilos, recursos y artefactos generados al finalizar la fase temporal del sitio web.
 - retira `.docs/guidelines/commit-guidelines.md` y `.docs/guidelines/pr-merge-release-guidelines.md`, sustituidas por las guías de `.docs/-github-guides/`.
 - retira `bg_cream.xml`, sustituido por `Widget.Ourmeal.Button.Cream.Icon`, y los textos `back` y `progress_empty`, sin uso.
+- retirar `OurmealApplication.kt`, que forzaba el tema oscuro, y los enlaces de cabecera a `Mis listas`, `Mis compras` y `Menú` que sustituye la barra.
 
 ### ENGLISH
 
@@ -196,6 +207,10 @@
 - show two dots on each day of the selector, filled when lunch or dinner is planned and hollow otherwise.
 - add to `.docs/new-features/` the specification of the light theme, the bottom navigation and the smooth reordering of products.
 - add `QuickListEditingTest.kt` for marks and additions in a row, deletion with undo, the menu keys and the form in landscape.
+- add a light theme with the brand palette; the app, the launch screen and the widget follow the phone theme, and shared images look the same in both.
+- add a bottom bar with `Menú`, `Listas` and `Compras`, which becomes a side rail in windows of 600 dp or more (`MainNavigation.kt`).
+- add `MarkedOrderTest.kt`, `SystemThemeTest.kt` and `MainNavigationTest.kt` for the wait after marking, the system theme and the section changes.
+- go back to the menu with the back gesture from `Listas` or `Compras`, and scroll to the top when tapping the section already open.
 
 #### CHANGED
 - require spanish from spain and preserve `ñ` and `Ñ`, including formats that omit vowel accents
@@ -258,6 +273,9 @@
 - shorten the week range when the month does not change, count planned dishes and name the deleted product in the message.
 - show the loading indicator only when the wait exceeds 300 ms, to avoid flicker.
 - update `agents.md`, `.docs/info-project/` and `.docs/agent-docs/ui-ux-audit.md` with the new flows and the results of the visual review.
+- wait 800 ms before moving marked products and slide them into place, so another one is not marked by mistake; each tap restarts the wait.
+- split fill colors from text colors, which used to share names, in `values/colors.xml` and `values-night/colors.xml`.
+- update `agents.md`, `.docs/info-project/`, `.docs/agent-docs/ui-ux-audit.md` and the `.docs/new-features/` specification with the light theme, the navigation and the reordering, with a screenshot comparing the themes.
 
 #### FIXED
 - fix the instrumented context test to compare the real `app.ourmeat` `applicationId` and normalize its line endings.
@@ -275,6 +293,9 @@
 - fix the forms in landscape, where the keyboard covered the field and its buttons.
 - fix popup menus, which used material's purple instead of the palette.
 - fix the shopping preparation button, which read `Añadir 0 productos` when there was nothing new.
+- fix list and purchase changes that could be lost when leaving the screen right after tapping.
+- fix the learned route, which could be left unsaved when marking a product and leaving at once.
+- fix list creation, which could overwrite recent changes with an old copy.
 
 #### REMOVED
 - remove the previous Android structure located directly in the repository root and replace it with the new `android-app/` organization.
@@ -283,3 +304,4 @@
 - remove `project-web/` and its dependencies, pages, styles, assets, and generated artifacts after completing the temporary website phase.
 - remove `.docs/guidelines/commit-guidelines.md` and `.docs/guidelines/pr-merge-release-guidelines.md`, replaced by the `.docs/-github-guides/` guides.
 - remove `bg_cream.xml`, replaced by `Widget.Ourmeal.Button.Cream.Icon`, and the unused `back` and `progress_empty` strings.
+- remove `OurmealApplication.kt`, which forced the dark theme, and the header links to `Mis listas`, `Mis compras` and `Menú` that the bar replaces.

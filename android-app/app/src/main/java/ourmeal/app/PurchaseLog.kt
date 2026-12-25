@@ -23,7 +23,7 @@ internal class PurchaseLog(
   private val mutex = Mutex()
 
   /** A product marked as bought joins the trip of its list; one put back leaves it. */
-  fun marked(listId: Long, listName: String, item: PurchasedItem, bought: Boolean) = write { history ->
+  suspend fun marked(listId: Long, listName: String, item: PurchasedItem, bought: Boolean) = store { history ->
     if (bought) history.mark(listId, listName, item) else history.unmark(listId, item.itemId, item.at)
   }
 
@@ -32,13 +32,11 @@ internal class PurchaseLog(
    * the trip going on.
    */
   fun priced(listId: Long, itemId: Long, cents: Long?, units: Int) =
-    write { it.withPrice(listId, itemId, cents, units) }
+    scope.launch { store { it.withPrice(listId, itemId, cents, units) } }
 
-  private fun write(change: (PurchaseHistory) -> PurchaseHistory) {
-    scope.launch {
-      withContext(NonCancellable) {
-        mutex.withLock { withContext(Dispatchers.IO) { manager.update(change) } }
-      }
+  private suspend fun store(change: (PurchaseHistory) -> PurchaseHistory) {
+    withContext(NonCancellable) {
+      mutex.withLock { withContext(Dispatchers.IO) { manager.update(change) } }
     }
   }
 }

@@ -26,7 +26,9 @@
   <string name="day_lunch_placeholder">Añadir comida</string>
   <string name="day_dinner_placeholder">Añadir cena</string>
   <string name="day_today">Hoy</string>
-  <string name="open_lists">Mis listas</string>
+  <string name="section_menu">Menú</string>
+  <string name="section_lists">Listas</string>
+  <string name="section_purchases">Compras</string>
   <string name="week_previous">Semana anterior</string>
   <string name="week_next">Semana siguiente</string>
   <string name="open_calendar">Elegir fecha en el calendario</string>
@@ -349,7 +351,6 @@
 
   <!-- Historial de compras -->
   <string name="purchases_open">Mis compras</string>
-  <string name="purchases_open_description">Ver mis compras anteriores</string>
   <string name="purchases_kicker">Lo que ya has comprado</string>
   <string name="purchases_title_first">Tus compras,</string>
   <string name="purchases_title_second">a un toque.</string>
