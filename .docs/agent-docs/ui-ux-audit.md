@@ -4,52 +4,113 @@ cuaderno de seguimiento del pulido visual y de experiencia de la aplicación and
 
 ## RESUMEN
 
-- **última revisión:** 2026-11-23.
-- **alcance cubierto:** las cuatro pantallas (`MainActivity`, `ListActivity`, `ListDetailActivity`, `MenuShoppingActivity`), los dos formularios de creación, los diálogos de confirmación, el selector de fecha, las snackbars y los paneles compartidos de carga, vacío y error, en vertical y con datos desechables en el emulador `Pixel_10_Pro`.
-- **estado general:** la base es sólida. existe un sistema de diseño real (`res/values/colors.xml`, `res/values/dimens.xml`, `res/values/themes.xml`) con escala tipográfica, estilos de botón, campo, chip, diálogo y snackbar, y todo el texto cumple contraste aa (el par más bajo, `input_border` sobre `surface_raised`, da 4,01:1 y es un borde, no texto). los problemas encontrados son de coherencia (radios, contornos, terminología), de foco de teclado y de algunos estados concretos, no de lenguaje visual.
-- **guía aplicada:** `.docs/skills/impeccable/` (`SKILL.md`, `reference/product.md`, `reference/polish.md`), adaptada a recursos xml de android. la ruta `.docs/agent-skills/` citada en la petición no existe; su equivalente en este repositorio es `.docs/skills/`.
-- **sin verificar todavía:** horizontal (`layout-land/`), fuente ampliada al 200 % y talkback real. se registran en pendiente.
+- **última revisión:** 2026-12-25.
+- **tecnología:** kotlin con vistas xml, view binding y material 3; `minSdk` 34, `targetSdk` 35. no se ha migrado nada, ni se han añadido dependencias, ni se ha cambiado el formato de los datos, el `applicationId` o la firma.
+- **alcance:** las seis pantallas y sus formularios, con datos desechables en un emulador con android api 37.
+- **estado general:** los flujos principales funcionan sin pérdidas de datos conocidas. quedan tres mejoras aprobadas en [en duda](#en-duda) y comprobaciones que el emulador no permitía en [pendiente](#pendiente).
+- **guía aplicada:** `.docs/skills/impeccable/`. la ruta `.docs/agent-skills/` citada en la petición no existe; su equivalente es `.docs/skills/`.
+
+### RECORRIDOS
+
+| recorrido | antes | ahora |
+| --- | --- | --- |
+| ver la cena de hoy al abrir (411 dp) | había que desplazarse | visible sin tocar nada |
+| pasar de la comida a la cena | la tecla del teclado insertaba una línea | la tecla «siguiente» pasa a la cena |
+| añadir varios productos | el formulario se cerraba tras cada uno | un toque para abrir y la tecla «siguiente» entre productos |
+| crear una lista y empezar a llenarla | volvía a mis listas y había que abrirla | se abre sola |
+| marcar tres productos seguidos | solo se guardaba uno | se guardan los tres |
+| eliminar un producto | papelera y confirmación | `⋮`, `Eliminar` y `Deshacer` disponible |
+| cambiar un nombre | pulsación larga, sin pista visible | `⋮` y `Cambiar nombre`; la pulsación larga sigue |
+| volver a la semana actual | botón de hoy | igual, `Volver a hoy` solo en otra semana |
 
 ### INVENTARIO
 
 | pantalla o componente | fichero principal | estado |
 | --- | --- | --- |
-| menú semanal (inicio) | `layout/activity_main.xml`, `layout/view_week_menu.xml` | pulido, con una duda de copy |
-| selector de días | `layout/day_selector_chip.xml`, `MainActivity.kt` | pulido |
-| campos de comida y cena, sugerencias y aviso de repetición | `layout/view_week_menu.xml`, `MealSuggestions.kt` | pulido |
-| selector de fecha (`MaterialDatePicker`) | `ThemeOverlay.Ourmeal.Calendar` | pulido |
+| menú semanal | `layout/activity_main.xml`, `layout/view_week_bar.xml`, `layout/view_week_menu.xml` | pulido |
+| selector de días | `layout/day_selector_chip.xml` | pulido |
+| sugerencias y aviso de repetición | `MealSuggestions.kt` | pulido |
+| copiar o vaciar | `MainActivity.kt` | sin verificar visualmente; lo cubre `MenuToolsTest.kt` |
+| selector de fecha | `ThemeOverlay.Ourmeal.Calendar` | pulido (2026-11-23) |
 | mis listas | `layout/activity_list.xml`, `layout/item_list.xml` | pulido |
-| detalle de lista | `layout/activity_list_detail.xml`, `layout/item_list_item.xml` | pulido; horizontal sin revisar |
+| detalle de lista | `layout/activity_list_detail.xml`, `layout/item_list_item.xml` | pulido |
 | recorrido de compra | `layout/view_route_order.xml` | pulido |
-| preparar la compra | `layout/activity_menu_shopping.xml`, `layout/item_menu_dish.xml`, `layout/view_shopping_destination.xml` | pulido; horizontal y fuente ampliada sin revisar |
-| formularios de creación | `layout/dialog_create_list.xml`, `layout/dialog_add_item.xml`, `OurmealDialogs.kt` | pulido |
-| diálogos destructivos | `ThemeOverlay.Ourmeal.DestructiveDialog` | pulido |
-| carga, vacío y error | `layout/view_loading.xml`, `layout/view_state_panel.xml`, `ScreenUi.kt` | pulido |
-| snackbars | `UiFeedback.kt`, `Widget.Ourmeal.Snackbar` | pulido |
-| botones | `Widget.Ourmeal.Button.*` | pulido; queda el foco del botón de volver |
-| iconos | `res/drawable/ic_*.xml` | pulido |
-| movimiento | `UiMotion.kt` | pulido |
+| preparar la compra | `layout/activity_menu_shopping.xml` | pulido |
+| mis compras | `layout/activity_purchase_history.xml`, `layout/item_purchase_trip.xml` | pulido |
+| formularios de nombre y de precio | `OurmealDialogs.kt`, `PriceForm.kt` | pulido, también en horizontal con teclado |
+| confirmaciones | `ThemeOverlay.Ourmeal.DestructiveDialog` | pulido |
+| menús emergentes | `themes.xml` | pulido |
+| carga, vacío y error | `layout/view_loading.xml`, `layout/view_state_panel.xml` | carga y vacío pulidos; error sin verificar en esta revisión |
+| compartir como texto | `Sharing.kt`, `ListDetailActivity.kt` | pulido |
+| compartir como imagen | `ListImage.kt`, `layout/view_menu_share_card.xml` | sin cambios; solo cubierto por pruebas |
+| widget `Menú de hoy` | `TodayMenuWidget.kt` | sin cambios; sin verificar visualmente |
+| icono y arranque | `mipmap-*`, `themes.xml` | sin cambios; sin verificar en esta revisión |
+| tema claro | no existe | pendiente, especificado |
 
 ## PENDIENTE
 
-### TRANSVERSAL
+### ALTA
 
-- **baja · ritmo vertical entre cabecera y primera sección.** el margen superior de la primera sección varía entre pantallas equivalentes (18 dp en mis listas, 22 dp en detalle y preparar la compra, 24 dp en el menú), igual que el espacio entre titular e introducción (12, 10 y 6 dp). conviene fijar dos o tres pasos con nombre en `dimens.xml` antes de igualarlos, para no cambiar el ritmo de una sola pantalla.
-- **baja · foco del botón de volver.** `Widget.Ourmeal.Button.Text.Muted` hereda la onda teñida de marca: con teclado aparece una píldora marrón y, como `paddingStart` es 0 para alinear la flecha con el margen, la píldora toca el icono. propuesta: onda neutra (`hairline`) y un relleno inicial pequeño compensado con margen negativo.
-- **baja · vacío y error comparten la misma pastilla salvia.** `view_state_panel.xml` distingue los dos estados solo por el icono. es coherente con el tono tranquilo de la marca, pero se podría valorar un fondo neutro para el error.
+no hay nada conocido con esta prioridad.
 
-### PENDIENTE DE VERIFICAR
+### MEDIA
 
-- **media · horizontal.** verificados el menú y mis listas en `layout-land/`; faltan el detalle de lista y preparar la compra.
-- **media · fuente ampliada.** verificados el menú y mis listas con escala 2,0; faltan el detalle de lista (barra de acciones) y preparar la compra (botón de confirmar de dos líneas).
-- **media · talkback real.** comprobar con talkback el orden de lectura, los anuncios de las regiones vivas y los nombres corregidos de los botones de volver y de `Elegir fecha`.
+- **talkback real, sin verificar.** se han revisado nombres accesibles y regiones vivas en el código y en el árbol de accesibilidad, pero nadie ha recorrido la aplicación con el lector.
+- **android 14 y 15, sin verificar.** solo había imágenes de emulador más recientes, así que falta probar el `minSdk` 34 y la versión objetivo.
+- **actualizar desde la beta publicada, sin verificar.** la actualización se probó con el apk compilado antes de estos cambios y la misma firma de depuración, no con el apk que tienen los usuarios.
+
+### BAJA
+
+- **recorte de cámara físico, sin verificar.** se respetan los márgenes del sistema, pero no se ha probado con distintos recortes.
+- **la semana ocupa dos líneas a 360 dp o menos.** la tarjeta crece y la cena de hoy puede quedar en el borde si los platos tienen nombres largos.
+- **vacío y error comparten la misma pastilla salvia.** `view_state_panel.xml` los distingue por el icono y el texto; se podría usar un fondo neutro para el error.
 
 ## EN DUDA
 
-- **«El menú» bajo «El menú de la semana».** recomendación: cambiar el rótulo de la tarjeta salvia a «Semana» y dejar «El menú» como título de sección, o eliminar el título de sección. afecta a la voz de la pantalla principal, así que queda para la persona propietaria.
-- **antetítulos en naranja sobre cada titular.** cada pantalla abre con un antetítulo de marca. es una decisión de identidad existente y se mantiene; solo se ha corregido la repetición casi literal entre mis listas y el detalle.
+sin decisiones abiertas. el mantenedor las resolvió el 2026-12-25:
+
+| tema | decisión |
+| --- | --- |
+| tema claro | aprobado, sin implementar |
+| barra inferior con menú, listas y compras | aprobada, sin implementar |
+| espera y animación al reordenar un producto marcado | aprobadas, sin implementar |
+| color dinámico | descartado: se conserva la identidad de la marca |
+| ver toda la semana, mover un plato, autocompletar productos | descartados por ahora |
+| dos paneles en tableta vertical y antetítulos en naranja | se quedan como están |
+
+lo aprobado se especifica en `.docs/new-features/tema-claro-navegacion-y-reordenado.md`.
 
 ## HECHO
+
+### 2026-12-25
+
+| cambio | motivo | cómo se ha verificado |
+| --- | --- | --- |
+| los guardados de una lista van en orden y terminan aunque se cierre la pantalla | tres toques seguidos solo guardaban uno | toques simultáneos en el emulador y `QuickListEditingTest.kt` |
+| el formulario de productos sigue abierto y la tecla «siguiente» añade | añadir diez productos obligaba a abrirlo diez veces | emulador y `QuickListEditingTest.kt` |
+| el campo y los botones comparten fila en ventanas bajas | en horizontal el teclado tapaba el campo y los botones | capturas de añadir y de precio, giro con un borrador y `QuickListEditingTest.kt` |
+| las teclas del menú pasan a la cena y terminan | insertaban un salto de línea | emulador y `QuickListEditingTest.kt` |
+| menú `⋮` en listas y productos | cambiar el nombre no tenía alternativa visible | emulador |
+| borrar un producto no pide confirmación y se puede deshacer | es un cambio pequeño y reversible | emulador y `QuickListEditingTest.kt` |
+| la semana ocupa una tarjeta y la cabecera del detalle se desplaza | la cena de hoy y los productos quedaban fuera de la pantalla | capturas a 320, 360 y 411 dp |
+| dos puntos por día, llenos o vacíos | no se sabía qué días faltaban sin abrirlos; no depende solo del color | capturas |
+| dos columnas solo desde 600 dp de ancho y contenido limitado a 640 dp en vertical | las tabletas estiraban los campos y las ventanas bajas se partían en dos | capturas en tableta, horizontal y 411 × 480 dp |
+| la carga solo aparece a partir de 300 ms | parpadeaba | revisión de código |
+| escala de espacios, un solo titular y colores de superficie propios | había tamaños sueltos y menús en morado | capturas |
+| texto compartido con `☐` y `☑` | `[x]` no se lee bien en mensajería | hoja del sistema con una lista de 15 productos |
+| gesto predictivo de atrás | exigido por las versiones recientes | activado en el manifiesto; animación sin verificar |
+
+**comprobaciones**
+
+- actualización sobre el apk anterior: `user_lists.json` y `meal_plans.json` idénticos byte a byte.
+- tamaños: 320, 360 y 411 dp, densidad ampliada, letra al 130 % y al 200 %, horizontal, tableta en ambas orientaciones y ventana de 411 × 480 dp con tres botones.
+- estados: primera apertura, listas vacías, lista de 100 productos y animaciones desactivadas.
+- `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` sin errores, con 123 pruebas unitarias; lint solo avisa de versiones de sdk y dependencias.
+- `./gradlew :app:connectedDebugAndroidTest`: 61 de 61. en una pasada anterior falló `removingBoughtAsksFirstAndUndoPutsThemBackInPlace` porque la pantalla ya se había cerrado; no se ha repetido en cuatro ejecuciones, así que parece intermitente.
+
+![menú, listas y detalle antes y después](ui-ux-antes-despues.png)
+
+### 2026-11-23
 
 | fecha | cambio | motivo |
 | --- | --- | --- |
@@ -68,8 +129,4 @@ cuaderno de seguimiento del pulido visual y de experiencia de la aplicación and
 | 2026-11-23 | las snackbars de una frase terminan en punto. | se mezclaban mensajes con y sin punto. los errores de campo siguen sin punto, como en material. |
 | 2026-11-23 | el contador de mis listas y de productos y la tarjeta de progreso se ocultan con la lista vacía; se elimina `progress_empty`. | repetían lo que ya explica el panel vacío. |
 
-### VERIFICACION
-
-- `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` sin errores; lint solo conserva avisos de versiones de sdk y dependencias, ajenos a la interfaz.
-- `./gradlew :app:connectedDebugAndroidTest` en el emulador `Pixel_10_Pro`: 27 de 27 pruebas superadas.
-- capturas antes y después en vertical, horizontal (menú y mis listas) y fuente al 200 % (menú y mis listas), y foco con tabulador en el menú.
+en aquella revisión pasaron las 27 pruebas instrumentadas que había, y se comprobó el foco con tabulador en el menú.

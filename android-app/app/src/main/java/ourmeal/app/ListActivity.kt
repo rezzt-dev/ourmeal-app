@@ -2,9 +2,12 @@ package ourmeal.app
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.View
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -43,9 +46,10 @@ class ListActivity : AppCompatActivity() {
     binding.root.applyScreenInsets()
     dataManager = DataManager(this)
 
-    adapter = ListAdapter(onOpen = ::openList, onRename = ::showRenameDialog, onDelete = ::confirmDelete)
+    adapter = ListAdapter(onOpen = ::openList, onRename = ::showRenameDialog, onMore = ::showRowActions)
     binding.recyclerViewLists.layoutManager = LinearLayoutManager(this)
     binding.recyclerViewLists.adapter = adapter
+    binding.tvScreenTitle.setTwoToneTitle(R.string.lists_title_first, R.string.lists_title_second)
     binding.btnBackToMain.setOnClickListener { finish() }
     binding.btnAddList.setOnClickListener { showCreateDialog() }
     binding.btnOpenPurchases.setOnClickListener {
@@ -68,8 +72,7 @@ class ListActivity : AppCompatActivity() {
     if (showLoading) {
       binding.recyclerViewLists.isVisible = false
       binding.statePanel.root.isVisible = false
-      binding.loadingPanel.root.isVisible = true
-      binding.loadingPanel.bindLoading(getString(R.string.lists_loading))
+      binding.loadingPanel.showLoading(getString(R.string.lists_loading))
       binding.tvListCount.text = ""
       binding.btnAddList.isEnabled = false
     }
@@ -175,10 +178,8 @@ class ListActivity : AppCompatActivity() {
       binding.recyclerViewLists.reveal()
       binding.statePanel.root.isVisible = false
       binding.recyclerViewLists.scrollToPosition(0)
-      binding.rootLists.showSnackbar(
-        message = getString(R.string.list_created),
-        anchor = binding.btnAddList
-      )
+      // An empty list is only useful once it has products: go straight to adding them.
+      openList(list)
     }
   }
 
@@ -188,6 +189,23 @@ class ListActivity : AppCompatActivity() {
       form.showError(message)
     } else {
       binding.rootLists.showSnackbar(message = message, anchor = binding.btnAddList)
+    }
+  }
+
+  /** The visible way to what a long press does, plus deleting the list. */
+  private fun showRowActions(list: UserList, anchor: View) {
+    if (isSaving) return
+    PopupMenu(this, anchor).apply {
+      menu.add(Menu.NONE, ACTION_RENAME, Menu.NONE, R.string.rename_action)
+      menu.add(Menu.NONE, ACTION_DELETE, Menu.NONE, R.string.delete)
+      setOnMenuItemClickListener { item ->
+        when (item.itemId) {
+          ACTION_RENAME -> showRenameDialog(list)
+          ACTION_DELETE -> confirmDelete(list)
+        }
+        true
+      }
+      show()
     }
   }
 
@@ -365,5 +383,10 @@ class ListActivity : AppCompatActivity() {
   private fun showListCount(count: Int) {
     binding.tvListCount.text =
       if (count == 0) "" else resources.getQuantityString(R.plurals.list_count, count, count)
+  }
+
+  private companion object {
+    const val ACTION_RENAME = 1
+    const val ACTION_DELETE = 2
   }
 }

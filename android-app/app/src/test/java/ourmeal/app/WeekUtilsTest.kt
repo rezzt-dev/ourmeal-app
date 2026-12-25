@@ -29,6 +29,8 @@ class WeekUtilsTest {
   @Test
   fun showsRangeAcrossYears() {
     assertEquals("28 dic 2020 – 3 ene 2021", WeekUtils.getWeekDisplay("2020-W53"))
+    assertEquals("21 – 27 dic 2026", WeekUtils.getWeekDisplay("2026-W52"))
+    assertEquals("28 sept – 4 oct 2026", WeekUtils.getWeekDisplay("2026-W40"))
   }
 
   @Test

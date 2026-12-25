@@ -11,6 +11,7 @@
     android:label="@string/app_name"
     android:roundIcon="@mipmap/ic_launcher_round"
     android:supportsRtl="true"
+    android:enableOnBackInvokedCallback="true"
     android:theme="@style/Theme.Ourmeal">
     <!-- Hands a shared menu image to the app the user picks; it grants no permission by itself. -->
     <provider

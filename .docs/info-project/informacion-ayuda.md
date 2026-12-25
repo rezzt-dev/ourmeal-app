@@ -42,9 +42,9 @@ la aplicación recuerda los ingredientes que escribes para cada plato. la próxi
 
 desde el menú, toca `Mis listas` para ver todas tus listas:
 
-1. toca `Nueva lista` y ponle un nombre fácil de reconocer, como `compra de la semana`.
+1. toca `Nueva lista` y ponle un nombre fácil de reconocer, como `compra de la semana`. la lista se abre al momento.
 2. toca una lista para abrirla.
-3. para eliminar una lista, toca su icono de papelera y confírmalo. justo después puedes tocar `Deshacer`.
+3. para eliminar una lista, toca `⋮`, elige `Eliminar` y confírmalo. justo después puedes tocar `Deshacer`.
 
 cada lista muestra su fecha de creación, cuántos productos tiene y cuántos están comprados.
 
@@ -52,9 +52,9 @@ cada lista muestra su fecha de creación, cuántos productos tiene y cuántos es
 
 dentro de una lista:
 
-1. toca `Añadir` y escribe el producto. si ya está en la lista, aunque lo escribas con mayúsculas o tildes distintas, la aplicación te avisa y no lo repite.
+1. toca `Añadir` y escribe el producto. si ya está en la lista, aunque lo escribas con mayúsculas o tildes distintas, la aplicación te avisa y no lo repite. el formulario sigue abierto para escribir el siguiente; cuando acabes, toca `Listo`, que también añade lo que quede escrito.
 2. mientras compras, toca un producto o su casilla para marcarlo como comprado. el progreso de la parte superior se actualiza.
-3. para quitar un producto, toca su papelera y confírmalo. justo después puedes tocar `Deshacer`.
+3. para quitar un producto, toca `⋮` y elige `Eliminar`. justo después puedes tocar `Deshacer`.
 
 ### TU RECORRIDO POR LA TIENDA
 
@@ -70,7 +70,7 @@ para aprender un viaje hacen falta al menos tres productos marcados a lo largo d
 
 ### COMPARTIR UNA LISTA
 
-en una lista con productos, toca el botón de compartir. la aplicación prepara un texto con el nombre de la lista, el resumen de lo comprado y cada producto, en el orden en que los ves, marcado como `[x]` comprado o `[ ]` pendiente. elige la aplicación con la que enviarlo o guardarlo.
+en una lista con productos, toca el botón de compartir. la aplicación prepara un texto con el nombre de la lista, el resumen de lo comprado y cada producto, en el orden en que los ves, marcado como `☑` comprado o `☐` pendiente. elige la aplicación con la que enviarlo o guardarlo.
 
 si algún producto tiene precio, el botón pregunta antes si compartir `Sin precios` o `Con precios`. los precios solo viajan en el texto cuando eliges la segunda opción, que añade el total estimado y el precio tras cada producto.
 
@@ -109,7 +109,7 @@ se actualiza al guardar el menú de esta semana, al abrir la aplicación y poco 
 
 ### CAMBIAR NOMBRES Y REUTILIZAR UNA LISTA
 
-mantén pulsada una lista o un producto para cambiar su nombre; con un lector de pantalla, usa la acción `Cambiar nombre`. el producto conserva si está comprado y su sitio en la lista. si el nuevo nombre ya lo tiene otro producto, la aplicación lo avisa.
+toca `⋮` en una lista o un producto y elige `Cambiar nombre`. también puedes mantenerlos pulsados; con un lector de pantalla, usa la acción `Cambiar nombre`. el producto conserva si está comprado y su sitio en la lista. si el nuevo nombre ya lo tiene otro producto, la aplicación lo avisa.
 
 en una lista, el botón de más acciones, junto a compartir, ofrece `Cambiar nombre`, `Desmarcar todo`, `Quitar los comprados` y `Duplicar la lista`. las dos acciones de comprados se desactivan si no hay ninguno y quitar pide confirmación. duplicar propone `nombre (copia)`, crea la lista con todos los productos pendientes y la abre. después de cada acción puedes tocar `Deshacer`. desmarcar en bloque no cuenta como un viaje de compra, así que no cambia tu recorrido. un producto renombrado vuelve a ubicarse en el recorrido cuando lo marques con su nombre nuevo.
 

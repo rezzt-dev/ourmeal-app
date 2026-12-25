@@ -39,7 +39,8 @@
             android:id="@+id/btnBack"
             style="@style/Widget.Ourmeal.Button.Text.Muted"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+        android:layout_marginStart="-8dp"
             android:text="@string/back_to_menu"
             app:icon="@drawable/ic_arrow_back"
             app:iconTint="@color/muted" />

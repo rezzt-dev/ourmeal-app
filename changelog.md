@@ -50,6 +50,11 @@
 - añadir `ItemPriceTest.kt`, `PurchaseHistoryTest.kt` y `TodayMenuTest.kt`, y `ItemPriceFlowTest.kt`, `PurchaseHistoryFlowTest.kt` y `TodayMenuWidgetTest.kt` para los flujos completos.
 - compartir una lista de la compra como imagen, con aspecto de nota de papel, la marca, la tipografía y la paleta de la aplicación, y algunos productos torcidos que se eligen al azar en cada imagen; si la lista tiene precios, se elige si incluirlos.
 - añadir `ListShareTest.kt` y `ListImageTest.kt` para las inclinaciones aleatorias y la imagen de la lista.
+- añadir varios productos seguidos sin cerrar el formulario: la tecla «siguiente» del teclado añade y deja escribir otro, y `Listo` añade lo que quede escrito y cierra.
+- añadir a cada lista y a cada producto un menú `⋮` con `Cambiar nombre` y `Eliminar`, que antes dependían de una pulsación larga o de una papelera.
+- mostrar en cada día del selector dos puntos, llenos si la comida o la cena están planificadas y vacíos si no.
+- añadir en `.docs/new-features/` la especificación del tema claro, la navegación inferior y el reordenado suave de productos.
+- añadir `QuickListEditingTest.kt` para los marcados y altas en cadena, el borrado con deshacer, las teclas del menú y el formulario en horizontal.
 
 #### CAMBIOS
 - exigir español de españa y conservar `ñ` y `Ñ`, incluso en formatos que pidan escribir sin acentos
@@ -101,6 +106,17 @@
 - declarar en `AndroidManifest.xml` un `FileProvider` no exportado limitado a `cache/shared/` y documentar las funciones nuevas en `agents.md` y `.docs/info-project/`.
 - unificar la lectura segura y la escritura atomica de los ficheros json nuevos en `JsonDocument.kt` y permitir en `prepareForm` formularios que se envian vacios para quitar un valor.
 - el botón de compartir de una lista abre siempre un menú para elegir entre texto e imagen, también cuando la lista no tiene precios.
+- reescribir `readme.md` en castellano, con la informacion para usuarios primero y la tecnica despues, y con el banner y los iconos de `.docs/assets/readme/`.
+- compactar el menú, las listas y el detalle para ver antes el contenido: la semana ocupa una sola tarjeta (`view_week_bar.xml`), la cabecera del detalle se desplaza y el progreso queda fijo.
+- eliminar un producto al momento y con deshacer, sin diálogo; las listas y las semanas siguen pidiendo confirmación.
+- abrir directamente cada lista recién creada.
+- compartir las listas como texto con `☐` y `☑` en lugar de `[ ]` y `[x]`.
+- limitar el ancho del contenido en pantallas grandes y reservar las dos columnas para ventanas de 600 dp o más, en `layout-w600dp-land/` y `values-w600dp-land/`.
+- activar el gesto predictivo de atrás en `AndroidManifest.xml`.
+- simplificar las filas de productos, que ya no repiten `Pendiente` o `Comprado` y solo muestran la cantidad y el precio por unidad cuando hay más de una; al marcar un producto el teléfono vibra.
+- abreviar el rango de la semana cuando no cambia de mes, contar los platos planificados y nombrar el producto eliminado en el aviso.
+- mostrar el indicador de carga solo cuando la espera supera los 300 ms, para evitar parpadeos.
+- actualizar `agents.md`, `.docs/info-project/` y `.docs/agent-docs/ui-ux-audit.md` con los nuevos flujos y el resultado de la revisión visual.
 
 #### CORREGIDO
 - corrige la prueba instrumentada de contexto para comparar el `applicationId` real `app.ourmeat` y homogeneizar sus finales de línea.
@@ -112,6 +128,12 @@
 - corrige el aviso de repeticion y las sugerencias, que quedaban ocultos tras el teclado al editar un plato.
 - corrige los nombres accesibles de los botones de volver y de `Elegir fecha`, que no coincidian con el texto visible.
 - restaurar el wrapper de `gradle-wrapper.properties` a Gradle `8.7`, la version que corresponde a AGP `8.6.0` y que se habia cambiado a `9.7.1`.
+- corregir en `readme.md` el enlace a la licencia, que apuntaba a un fichero inexistente.
+- corregir los marcados perdidos al tocar varios productos seguidos: los guardados de la lista van en orden y terminan aunque se cierre la pantalla.
+- corregir la tecla del teclado en el menú, que insertaba una línea en lugar de pasar a la cena o terminar.
+- corregir los formularios en horizontal, donde el teclado tapaba el campo y sus botones.
+- corregir los menús emergentes, que usaban el morado de material en lugar de la paleta.
+- corregir el botón de preparar la compra, que decía `Añadir 0 productos` cuando no había ninguno nuevo.
 
 #### ELIMINADO
 - retira la estructura Android anterior ubicada directamente en la raiz del repositorio para sustituirla por la nueva organizacion en `android-app/`.
@@ -169,6 +191,11 @@
 - add `ItemPriceTest.kt`, `PurchaseHistoryTest.kt` and `TodayMenuTest.kt`, plus `ItemPriceFlowTest.kt`, `PurchaseHistoryFlowTest.kt` and `TodayMenuWidgetTest.kt` for the full flows.
 - share a shopping list as an image that looks like a paper note, with the app's brand, type and palette, and some crooked products picked at random for each image; when the list has prices, the user chooses whether to include them.
 - add `ListShareTest.kt` and `ListImageTest.kt` for the random tilts and the list image.
+- add several products in a row without closing the form: the keyboard's next key adds one and lets you type another, and `Listo` adds what is still written and closes.
+- add a `⋮` menu with `Cambiar nombre` and `Eliminar` to every list and product, which used to depend on a long press or a bin icon.
+- show two dots on each day of the selector, filled when lunch or dinner is planned and hollow otherwise.
+- add to `.docs/new-features/` the specification of the light theme, the bottom navigation and the smooth reordering of products.
+- add `QuickListEditingTest.kt` for marks and additions in a row, deletion with undo, the menu keys and the form in landscape.
 
 #### CHANGED
 - require spanish from spain and preserve `ñ` and `Ñ`, including formats that omit vowel accents
@@ -220,6 +247,17 @@
 - declare in `AndroidManifest.xml` a non-exported `FileProvider` limited to `cache/shared/` and document the new features in `agents.md` and `.docs/info-project/`.
 - unify the safe read and atomic write of the new json files in `JsonDocument.kt` and let `prepareForm` submit blank forms to remove an optional value.
 - a list's share button now always opens a menu to choose between text and image, even when the list has no prices.
+- rewrite `readme.md` in spanish, with user information first and technical information after it, and with the banner and icons in `.docs/assets/readme/`.
+- compact the menu, the lists and the list detail to show their content sooner: the week takes a single card (`view_week_bar.xml`), the detail heading scrolls away and the progress stays pinned.
+- delete a product at once with undo and no dialog; lists and weeks still ask for confirmation.
+- open each newly created list directly.
+- share lists as text with `☐` and `☑` instead of `[ ]` and `[x]`.
+- limit the content width on large screens and keep the two columns for windows of 600 dp or more, in `layout-w600dp-land/` and `values-w600dp-land/`.
+- enable the predictive back gesture in `AndroidManifest.xml`.
+- simplify product rows, which no longer repeat `Pendiente` or `Comprado` and only show the quantity and unit price when there is more than one; marking a product vibrates the phone.
+- shorten the week range when the month does not change, count planned dishes and name the deleted product in the message.
+- show the loading indicator only when the wait exceeds 300 ms, to avoid flicker.
+- update `agents.md`, `.docs/info-project/` and `.docs/agent-docs/ui-ux-audit.md` with the new flows and the results of the visual review.
 
 #### FIXED
 - fix the instrumented context test to compare the real `app.ourmeat` `applicationId` and normalize its line endings.
@@ -231,6 +269,12 @@
 - fix the repeat warning and suggestions, which stayed hidden behind the keyboard while editing a dish.
 - fix the accessible names of the back buttons and `Elegir fecha`, which did not match their visible text.
 - restore the `gradle-wrapper.properties` wrapper to Gradle `8.7`, the version matching AGP `8.6.0`, which had been changed to `9.7.1`.
+- fix the licence link in `readme.md`, which pointed to a missing file.
+- fix marks lost when tapping several products in a row: list writes run in order and finish even if the screen closes.
+- fix the keyboard key in the menu, which inserted a line instead of moving to dinner or finishing.
+- fix the forms in landscape, where the keyboard covered the field and its buttons.
+- fix popup menus, which used material's purple instead of the palette.
+- fix the shopping preparation button, which read `Añadir 0 productos` when there was nothing new.
 
 #### REMOVED
 - remove the previous Android structure located directly in the repository root and replace it with the new `android-app/` organization.

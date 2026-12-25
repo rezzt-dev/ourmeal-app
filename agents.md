@@ -144,11 +144,11 @@ what the app does, according to the current code:
 - suggest dishes already planned while typing, hide suggestions with undo, and warn, without blocking, when a dish repeats in the week or was on the menu in the last 13 days.
 - prepare shopping from the week's menu: group planned dishes, propose the ingredients the user wrote before for each dish, review them and add them to a new or existing list without duplicating products.
 - create and delete shopping lists, with undo.
-- add, check and delete products in each list, with duplicate detection (ignoring case and accents) and undo.
+- add, check and delete products in each list, with duplicate detection (ignoring case and accents) and undo; the form stays open to add several in a row, and a product is deleted without a confirmation dialog.
 - learn the shopping route from the order in which products are checked and sort pending items by it, with a switch back to list order and an option to forget what was learned, with undo.
 - share a list as text, in the order shown, to print, save or send it, or as a paper-note image with the app's identity and some products tilted at random (`FileProvider` over `cacheDir/shared/`).
 - share the visible week's menu as text or as an image (`FileProvider` over `cacheDir/shared/`), copy a day or the previous week, and clear a day or the week, with undo.
-- rename lists and products with a long press, and uncheck all, remove bought products or duplicate a list, with undo; bulk changes never teach the shopping route.
+- rename lists and products from their `⋮` menu or with a long press, and uncheck all, remove bought products or duplicate a list, with undo; bulk changes never teach the shopping route.
 - write an optional price per product in euro cents, remember the last price of each product for later lists and show the list's estimated total with how many products have no price; prices are only shared, as text or in the image, when the user picks an option `con precios`.
 - keep every trip to the shop in `Mis compras` (opened from `Mis listas`), with its date, list, products, duration and noted spend, even after the list is deleted, and repeat any trip as a new pending list with one tap and undo.
 - show today's lunch and dinner in the `Menú de hoy` home screen widget, which opens the menu on today; it needs no permission and sends no notification.
@@ -206,7 +206,7 @@ ourmeal-app/
 │           │   │   ├── PurchaseLog.kt          # writes what is marked in a list to the purchase history
 │           │   │   ├── PriceForm.kt            # price form of a product: parsing, errors, remove
 │           │   │   ├── TodayMenuWidget.kt      # home screen widget with today's menu, midnight refresh
-│           │   │   ├── OurmealDialogs.kt       # name forms (create, rename, duplicate): keyboard, validation, single submit
+│           │   │   ├── OurmealDialogs.kt       # name forms (create, rename, duplicate): keyboard, validation, single submit, compact form in short windows
 │           │   │   ├── Sharing.kt              # share intents, cached images and the off-screen menu image
 │           │   │   ├── ListImage.kt            # off-screen paper-note image of a shopping list
 │           │   │   ├── ScreenUi.kt             # loading, empty and error panels
@@ -235,7 +235,7 @@ ourmeal-app/
 │           │   │       ├── ItemPrice.kt, PurchaseHistory.kt         # prices in cents, remembered prices, trips
 │           │   │       ├── TodayMenu.kt                             # lunch and dinner of one date
 │           │   │       └── ShoppingRoute.kt                         # learned shopping route
-│           │   └── res/        # color, drawable, font (variable ttf), layout + layout-land, values + values-land, xml
+│           │   └── res/        # color, drawable, font (variable ttf), layout + layout-w600dp-land, values + values-w600dp-land, xml
 │           ├── test/java/ourmeal/app/         # junit 4 unit tests of the models
 │           └── androidTest/java/ourmeal/app/  # instrumented tests + AppDataSandbox rule
 ├── .docs/
@@ -249,7 +249,7 @@ ourmeal-app/
 ├── .vscode/settings.json, .freebuff/project-id   # versioned editor/tool files
 ├── PRODUCT.md                       # product context and design principles used by impeccable
 ├── changelog.md                     # bilingual changelog, source of truth
-├── readme.md                        # public presentation (english)
+├── readme.md                        # public presentation (spanish)
 ├── license.md                       # non-commercial licence (spanish only)
 ├── agents.md / claude.md
 └── .gitignore
@@ -313,7 +313,7 @@ all commands run from `android-app/` (jdk 17 or newer, as required by agp 8.6).
 - every user-facing text goes to `res/values/strings.xml` (spanish), with plurals and accessible descriptions.
 - read and write data off the main thread; never block the ui thread with file i/o.
 - adapters use `DiffUtil` and stable ids; buttons are `MaterialButton`, not styled `TextView`s.
-- type scale and sizes live in `res/values/dimens.xml` (variants in `res/values-land/`); fonts are the variable `bricolage_grotesque_display`, `bricolage_grotesque` and `source_sans_3` families in `res/font/`. material 3 inherits a `fontFamily` that overrides brand fonts: always go through the `TextAppearance.Ourmeal.*` styles.
+- type scale and sizes live in `res/values/dimens.xml` (variants in `res/values-w600dp-land/`); fonts are the variable `bricolage_grotesque_display`, `bricolage_grotesque` and `source_sans_3` families in `res/font/`. material 3 inherits a `fontFamily` that overrides brand fonts: always go through the `TextAppearance.Ourmeal.*` styles.
 
 ### DESIGN, EXPERIENCE AND ACCESSIBILITY
 for any visual work, load the applicable skills from `.docs/skills/` first and follow their mandatory checks.
@@ -437,7 +437,7 @@ the manifest declares **no permissions** (no `INTERNET`): nothing leaves the dev
 ### ADDING OR CHANGING A SCREEN
 1. load the applicable skills (`impeccable`) and follow the design and accessibility rules above.
 2. use view binding, `MaterialButton`, `TextAppearance.Ourmeal.*` styles and strings in `res/values/strings.xml`.
-3. provide a `layout-land` variant when the screen has one already, and check enlarged fonts.
+3. provide a `layout-w600dp-land` variant when the screen has one already (a low split-screen window uses the single-column layout), and check enlarged fonts.
 4. declare new activities in `AndroidManifest.xml` with `android:exported="false"` unless they must be launchable.
 
 ### IMPLEMENTING A PROPOSED FEATURE

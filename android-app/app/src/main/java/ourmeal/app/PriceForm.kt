@@ -92,12 +92,12 @@ internal fun AppCompatActivity.openPriceForm(
   parts.etPrice.setText(current?.let { priceFieldText(it.cents) }.orEmpty())
   parts.etPrice.setSelection(parts.etPrice.length())
   builder
-    .setTitle(getString(R.string.price_title, itemName))
     .setView(parts.root)
     .setNegativeButton(R.string.cancel, null)
     .setPositiveButton(R.string.save, null)
   if (current != null) builder.setNeutralButton(R.string.price_remove, null)
   val dialog = builder.create()
+  titleForm(dialog, getString(R.string.price_title, itemName), parts.tvPriceDialogMessage, parts.priceField)
   val form = PriceForm(dialog, parts)
   form.setUnits(units)
   state.attach(dialog, parts.etPrice, FormKind.PRICE_ITEM, target, FormCount(form::units, form::setUnits))

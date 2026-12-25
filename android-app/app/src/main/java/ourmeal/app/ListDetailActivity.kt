@@ -78,6 +78,7 @@ class ListDetailActivity : AppCompatActivity() {
   private var showRepeated = false
   /** Remembered prices by product key; null while their file cannot be read. */
   private var rememberedPrices: Map<String, Long>? = null
+  private val listMutex = Mutex()
   private val priceMutex = Mutex()
   /** Null while the route file cannot be read; the list then keeps its stored order. */
   private var route: ShoppingRoute? = null
@@ -107,7 +108,7 @@ class ListDetailActivity : AppCompatActivity() {
       onCheck = ::setCompleted,
       onRename = ::showRenameItemDialog,
       onPrice = ::showPriceDialog,
-      onDelete = ::confirmDelete
+      onMore = ::showItemActions
     )
     binding.recyclerViewItems.layoutManager = LinearLayoutManager(this)
     binding.recyclerViewItems.adapter = adapter
@@ -205,14 +206,12 @@ class ListDetailActivity : AppCompatActivity() {
   private fun renderLoading() {
     binding.recyclerViewItems.isVisible = false
     binding.statePanel.root.isVisible = false
-    binding.loadingPanel.root.isVisible = true
-    binding.loadingPanel.bindLoading(getString(R.string.detail_loading))
+    binding.loadingPanel.showLoading(getString(R.string.detail_loading))
     binding.progressCard.isVisible = false
     binding.actionBar.isVisible = false
     binding.tvListTitle.isVisible = false
     binding.tvListSubtitle.isVisible = false
     binding.routeOrder.root.isVisible = false
-    binding.tvItemCount.text = ""
   }
 
   private fun bindList(list: UserList) {
@@ -220,8 +219,6 @@ class ListDetailActivity : AppCompatActivity() {
     binding.tvListTitle.isVisible = true
     binding.tvListSubtitle.isVisible = true
     binding.tvListTitle.text = list.name
-    binding.tvItemCount.text =
-      resources.getQuantityString(R.plurals.item_count, list.items.size, list.items.size)
     binding.progressCard.isVisible = true
     binding.actionBar.isVisible = true
     adapter.submitList(displayedItems(list))
@@ -233,9 +230,7 @@ class ListDetailActivity : AppCompatActivity() {
     val total = list.getTotalCount()
     val done = list.getCompletedCount()
     val percentage = list.getCompletionPercentage()
-    // An empty list is explained by its empty state; the counter and progress card would repeat it.
-    binding.tvItemCount.text =
-      if (total == 0) "" else resources.getQuantityString(R.plurals.item_count, total, total)
+    // An empty list is explained by its empty state; the progress card would repeat it.
     binding.progressCard.isVisible = total > 0
     binding.tvProgress.text =
       if (done == total) getString(R.string.progress_done)
@@ -274,7 +269,6 @@ class ListDetailActivity : AppCompatActivity() {
     binding.tvListTitle.isVisible = false
     binding.tvListSubtitle.isVisible = false
     binding.routeOrder.root.isVisible = false
-    binding.tvItemCount.text = ""
     binding.recyclerViewItems.isVisible = false
     binding.statePanel.root.reveal()
     binding.statePanel.bindState(
@@ -294,7 +288,6 @@ class ListDetailActivity : AppCompatActivity() {
     binding.tvListTitle.isVisible = false
     binding.tvListSubtitle.isVisible = false
     binding.routeOrder.root.isVisible = false
-    binding.tvItemCount.text = ""
     binding.recyclerViewItems.isVisible = false
     binding.statePanel.root.reveal()
     binding.statePanel.bindState(
@@ -308,7 +301,7 @@ class ListDetailActivity : AppCompatActivity() {
 
   private fun showAddDialog() {
     if (isSaving || creationForm.isShowing || currentList == null) return
-    openNameForm(
+    val form = openNameForm(
       state = creationForm,
       kind = FormKind.CREATE,
       nameKind = NameKind.PRODUCT,
@@ -317,58 +310,64 @@ class ListDetailActivity : AppCompatActivity() {
         message = getString(R.string.add_item_message),
         confirm = R.string.add,
         busy = R.string.adding
-      ),
-      onSubmit = ::addItem
-    )
+      )
+    ) { addItem(it) }
+    form.takeSeveral(submitLast = { addItem(form) })
   }
 
-  private fun addItem(form: NameForm) {
-    if (isSaving) return
-    val list = currentList ?: return
+  /**
+   * Adds what is written and leaves the form open for the next product. It shows at once and is
+   * written behind; false when the name is not valid and the form says why.
+   */
+  private fun addItem(form: NameForm): Boolean {
+    if (isSaving) return false
+    val list = currentList ?: return false
     val name = form.name
     if (name.isEmpty()) {
       form.showError(getString(R.string.item_name_required))
-      return
+      return false
     }
     val key = matchKey(name)
     val duplicate = displayedItems(list).indexOfFirst { matchKey(it.name) == key }
     if (duplicate >= 0) {
       form.showError(getString(R.string.item_exists))
       binding.recyclerViewItems.scrollToPosition(duplicate)
-      return
+      return false
     }
-    form.clearError()
-    form.setBusy(true)
-
     val item = ListItem(nextItemId(list), name, false, System.currentTimeMillis())
     list.items.add(0, item)
-    setSaving(true)
+    val shown = displayedItems(list)
+    adapter.submitList(shown)
+    binding.recyclerViewItems.scrollToPosition(shown.indexOfFirst { it.id == item.id }.coerceAtLeast(0))
+    updateSummary()
+    form.continueWithNext(getString(R.string.item_added_next, name))
+
     val snapshot = list.snapshot()
     lifecycleScope.launch {
-      val saved = withContext(Dispatchers.IO) { dataManager.updateList(snapshot) }
-      if (isFinishing || isDestroyed) return@launch
-      setSaving(false)
-      form.setBusy(false)
-      if (!saved) {
-        list.items.remove(item)
-        showFormError(form, getString(R.string.item_save_error))
-        return@launch
+      val saved = writeList(snapshot)
+      if (saved || isFinishing || isDestroyed) return@launch
+      currentList?.let { current ->
+        current.items.removeAll { it.id == item.id }
+        adapter.submitList(displayedItems(current))
+        updateSummary()
       }
-      form.dialog.dismiss()
-      val shown = displayedItems(list)
-      adapter.submitList(shown)
-      binding.recyclerViewItems.scrollToPosition(shown.indexOfFirst { it.id == item.id }.coerceAtLeast(0))
-      updateSummary()
-      binding.rootDetail.showSnackbar(
-        message = getString(R.string.item_added),
-        anchor = binding.actionBar
-      )
+      form.giveBack(name)
+      showFormError(form, getString(R.string.item_save_error))
     }
+    return true
   }
 
   /** An error the open form can show stays in it; otherwise it becomes a snackbar. */
   private fun showFormError(form: OpenForm, message: String) {
     if (form.dialog.isShowing) form.showError(message) else showMessage(message)
+  }
+
+  /**
+   * Every write of this list goes through here: one at a time, in call order and finished even if
+   * the screen goes away, so quick changes in a row are never lost or written out of order.
+   */
+  private suspend fun writeList(snapshot: UserList): Boolean = withContext(NonCancellable) {
+    listMutex.withLock { withContext(Dispatchers.IO) { dataManager.updateList(snapshot) } }
   }
 
   private fun showMessage(message: String) {
@@ -383,39 +382,37 @@ class ListDetailActivity : AppCompatActivity() {
     if (isSaving) return
     val list = currentList ?: return
     val item = list.items.firstOrNull { it.id == adapterItem.id } ?: return
-    val previous = item.isCompleted
+    if (item.isCompleted == completed) return
     val previousUpdatedAt = item.updatedAt
-    if (previous == completed) return
     val shownAt = displayedItems(list).indexOfFirst { it.id == item.id }
-    setSaving(true)
     item.isCompleted = completed
     item.updatedAt = System.currentTimeMillis()
     val markedAt = item.updatedAt
     submitKeepingScroll(list)
     updateSummary()
+    keepKeyboardPlace(shownAt, item.id)
     val snapshot = list.snapshot()
 
+    // The rows stay enabled meanwhile: several products can be marked as fast as they are tapped.
     lifecycleScope.launch {
-      val saved = withContext(Dispatchers.IO) { dataManager.updateList(snapshot) }
+      val saved = writeList(snapshot)
       if (isFinishing || isDestroyed) return@launch
       if (!saved) {
-        item.isCompleted = previous
-        item.updatedAt = previousUpdatedAt
-        submitKeepingScroll(list)
+        val current = currentList ?: return@launch
+        // Only this mark is taken back, and only if it was not changed again since.
+        current.items.firstOrNull { it.id == item.id && it.updatedAt == markedAt }?.let {
+          it.isCompleted = !completed
+          it.updatedAt = previousUpdatedAt
+        }
+        submitKeepingScroll(current)
         updateSummary()
-        binding.rootDetail.showSnackbar(
-          message = getString(R.string.item_toggle_error),
-          anchor = binding.actionBar
-        )
+        showMessage(getString(R.string.item_toggle_error))
+        return@launch
       }
-      setSaving(false)
-      if (saved) {
-        keepKeyboardPlace(shownAt, item.id)
-        learnRoute(item.name, completed, markedAt)
-        val price = item.shownPrice(rememberedPrices.orEmpty())?.cents
-        val bought = PurchasedItem(item.id, item.name, price, markedAt, quantity = item.quantity)
-        purchases.marked(list.id, list.name, bought, bought = completed)
-      }
+      learnRoute(item.name, completed, markedAt)
+      val price = item.shownPrice(rememberedPrices.orEmpty())?.cents
+      val bought = PurchasedItem(item.id, item.name, price, markedAt, quantity = item.quantity)
+      purchases.marked(list.id, list.name, bought, bought = completed)
     }
   }
 
@@ -431,16 +428,26 @@ class ListDetailActivity : AppCompatActivity() {
     }
   }
 
-  private fun confirmDelete(adapterItem: ListItem) {
+  /** The visible way to what a long press does and to the rest of what a product allows. */
+  private fun showItemActions(item: ListItem, anchor: View) {
     if (isSaving) return
-    ourmealDialog(destructive = true)
-      .setTitle(R.string.delete_item_title)
-      .setMessage(getString(R.string.delete_item_message, adapterItem.name))
-      .setNegativeButton(R.string.cancel, null)
-      .setPositiveButton(R.string.delete) { _, _ -> deleteItem(adapterItem) }
-      .show()
+    PopupMenu(this, anchor).apply {
+      menu.add(Menu.NONE, ITEM_PRICE, Menu.NONE, R.string.price_action)
+      menu.add(Menu.NONE, ITEM_RENAME, Menu.NONE, R.string.rename_action)
+      menu.add(Menu.NONE, ITEM_DELETE, Menu.NONE, R.string.delete)
+      setOnMenuItemClickListener { entry ->
+        when (entry.itemId) {
+          ITEM_PRICE -> showPriceDialog(item)
+          ITEM_RENAME -> showRenameItemDialog(item)
+          ITEM_DELETE -> deleteItem(item)
+        }
+        true
+      }
+      show()
+    }
   }
 
+  /** Without asking first: a single product is quick to get back with undo. */
   private fun deleteItem(adapterItem: ListItem) {
     if (isSaving) return
     val list = currentList ?: return
@@ -454,7 +461,7 @@ class ListDetailActivity : AppCompatActivity() {
     val snapshot = list.snapshot()
 
     lifecycleScope.launch {
-      val saved = withContext(Dispatchers.IO) { dataManager.updateList(snapshot) }
+      val saved = writeList(snapshot)
       if (isFinishing || isDestroyed) return@launch
       setSaving(false)
       if (!saved) {
@@ -468,7 +475,7 @@ class ListDetailActivity : AppCompatActivity() {
         return@launch
       }
       binding.rootDetail.showSnackbar(
-        message = getString(R.string.item_deleted),
+        message = getString(R.string.item_deleted, item.name),
         actionLabel = getString(R.string.undo),
         anchor = binding.actionBar,
         onAction = { restoreItem(item, index) }
@@ -489,7 +496,7 @@ class ListDetailActivity : AppCompatActivity() {
     updateSummary()
     val snapshot = list.snapshot()
     lifecycleScope.launch {
-      val saved = withContext(Dispatchers.IO) { dataManager.updateList(snapshot) }
+      val saved = writeList(snapshot)
       if (isFinishing || isDestroyed) return@launch
       setSaving(false)
       if (!saved) {
@@ -564,7 +571,7 @@ class ListDetailActivity : AppCompatActivity() {
       appendLine()
       sharedRows(list, withPrices).forEach { row ->
         val name = if (row.price == null) row.name else getString(R.string.price_share_line, row.name, row.price)
-        appendLine("${if (row.isBought) "[x]" else "[ ]"} $name")
+        appendLine(getString(if (row.isBought) R.string.share_line_bought else R.string.share_line_pending, name))
       }
     }
     if (!startShareChooser(textShareIntent(list.name, text), getString(R.string.share_chooser))) {
@@ -633,7 +640,7 @@ class ListDetailActivity : AppCompatActivity() {
     showList(updated)
     val snapshot = updated.snapshot()
     lifecycleScope.launch {
-      val saved = withContext(Dispatchers.IO) { dataManager.updateList(snapshot) }
+      val saved = writeList(snapshot)
       if (isFinishing || isDestroyed) return@launch
       if (!saved) showList(previous)
       setSaving(false)
@@ -1191,6 +1198,9 @@ class ListDetailActivity : AppCompatActivity() {
     private const val ACTION_UNCHECK_ALL = 2
     private const val ACTION_REMOVE_BOUGHT = 3
     private const val ACTION_DUPLICATE = 4
+    private const val ITEM_PRICE = 1
+    private const val ITEM_RENAME = 2
+    private const val ITEM_DELETE = 3
     private const val SHARE_TEXT = 1
     private const val SHARE_TEXT_PRICES = 2
     private const val SHARE_IMAGE = 3

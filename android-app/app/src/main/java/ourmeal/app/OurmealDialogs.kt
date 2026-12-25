@@ -1,18 +1,23 @@
 package ourmeal.app
 
+import android.content.Context
 import android.os.Bundle
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import app.ourmeat.R
 import app.ourmeat.databinding.DialogAddItemBinding
@@ -24,7 +29,71 @@ import ourmeal.app.model.normalizeName
 
 internal fun AppCompatActivity.ourmealDialog(destructive: Boolean = false): MaterialAlertDialogBuilder =
   MaterialAlertDialogBuilder(this, if (destructive) R.style.ThemeOverlay_Ourmeal_DestructiveDialog
-    else R.style.ThemeOverlay_Ourmeal_AlertDialog)
+    else R.style.ThemeOverlay_Ourmeal_AlertDialog).apply {
+    // Material keeps 80dp free above and below, which leaves no room for a form over the keyboard.
+    val margin = resources.getDimensionPixelSize(R.dimen.space_s)
+    setBackgroundInsetTop(margin)
+    setBackgroundInsetBottom(margin)
+  }
+
+/** Below this height the keyboard leaves room for little more than a field and its buttons. */
+private const val SHORT_WINDOW_DP = 480
+
+/** A phone in landscape or a low split-screen window. */
+private val Context.hasShortWindow: Boolean
+  get() = resources.configuration.screenHeightDp < SHORT_WINDOW_DP
+
+/**
+ * Titles a form. In a short window only the field and the buttons stay, so neither ends up behind
+ * the keyboard; the title is still announced by screen readers.
+ */
+internal fun AppCompatActivity.titleForm(
+  dialog: AlertDialog,
+  title: CharSequence,
+  message: TextView,
+  field: TextInputLayout
+) {
+  if (!hasShortWindow) {
+    dialog.setTitle(title)
+    return
+  }
+  dialog.window?.setTitle(title)
+  message.isVisible = false
+  field.isHelperTextEnabled = false
+  field.isCounterEnabled = false
+  // Showing an error enables its line again.
+  field.isErrorEnabled = false
+}
+
+/**
+ * Puts the buttons of a shown form next to its [field], where a short window still has room for
+ * them; the third one, if any, goes below, within reach by scrolling.
+ */
+private fun AlertDialog.placeButtonsBeside(field: TextInputLayout) {
+  val column = field.parent as LinearLayout
+  val negative = getButton(AlertDialog.BUTTON_NEGATIVE)
+  val positive = getButton(AlertDialog.BUTTON_POSITIVE)
+  val neutral = getButton(AlertDialog.BUTTON_NEUTRAL)
+  val bar = positive.parent as ViewGroup
+  bar.removeAllViews()
+  (bar.parent as? View)?.isVisible = false
+  bar.isVisible = false
+
+  fun wrap() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+  column.removeView(field)
+  val row = LinearLayout(column.context).apply {
+    orientation = LinearLayout.HORIZONTAL
+    gravity = Gravity.CENTER_VERTICAL
+    addView(field, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    addView(negative, wrap().apply { marginStart = resources.getDimensionPixelSize(R.dimen.space_s) })
+    addView(positive, wrap())
+  }
+  // First, so the keyboard never covers it; anything else in the form follows by scrolling.
+  column.addView(row, 0, LinearLayout.LayoutParams(
+    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+  ))
+  if (neutral.text.isNotEmpty()) column.addView(neutral, wrap())
+}
 
 /**
  * Shared keyboard, validation and submission behavior for creation forms. A form that
@@ -54,14 +123,15 @@ internal fun AlertDialog.prepareForm(
     }
     input.setOnSubmitListener { if (confirm.isEnabled) confirm.performClick() }
     confirm.setOnClickListener { onSubmit(confirm) }
+    if (context.hasShortWindow) placeButtonsBeside(field)
     input.requestFocus()
   }
 }
 
-/** Runs [submit] on the keyboard's done action or a physical Enter key. */
+/** Runs [submit] on the keyboard's done or next action or a physical Enter key. */
 internal fun TextView.setOnSubmitListener(submit: () -> Unit) {
   setOnEditorActionListener { _, action, event ->
-    val isSubmit = action == EditorInfo.IME_ACTION_DONE ||
+    val isSubmit = action == EditorInfo.IME_ACTION_DONE || action == EditorInfo.IME_ACTION_NEXT ||
       (event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_UP)
     if (isSubmit) submit()
     isSubmit
@@ -98,7 +168,8 @@ internal interface OpenForm {
 internal class NameForm(
   override val dialog: AlertDialog,
   private val field: TextInputLayout,
-  private val input: TextInputEditText,
+  internal val input: TextInputEditText,
+  private val message: TextView,
   @StringRes private val confirmLabel: Int,
   @StringRes private val busyLabel: Int
 ) : OpenForm {
@@ -110,6 +181,23 @@ internal class NameForm(
 
   fun clearError() {
     field.error = null
+  }
+
+  /** Leaves the form empty and with the keyboard up for another name, saying [done] was taken. */
+  fun continueWithNext(done: String) {
+    input.text = null
+    message.text = done
+    // Without room for the message, the field's own label says it.
+    if (!message.isVisible) field.hint = done
+    input.requestFocus()
+  }
+
+  /** Gives back a name that could not be saved, unless the next one is already being typed. */
+  fun giveBack(name: String) {
+    if (input.text.isNullOrBlank()) {
+      input.setText(name)
+      input.setSelection(input.length())
+    }
   }
 
   /** While busy the form cannot be edited, cancelled or submitted again. */
@@ -130,7 +218,7 @@ internal fun AppCompatActivity.openNameForm(
   spec: NameFormSpec,
   target: Long = CreationFormState.NO_TARGET,
   onSubmit: (NameForm) -> Unit
-) {
+): NameForm {
   val builder = ourmealDialog()
   val inflater = LayoutInflater.from(builder.context)
   val parts = when (nameKind) {
@@ -145,15 +233,29 @@ internal fun AppCompatActivity.openNameForm(
   parts.input.setText(spec.initial)
   parts.input.setSelection(parts.input.length())
   val dialog = builder
-    .setTitle(spec.title)
     .setView(parts.root)
     .setNegativeButton(R.string.cancel, null)
     .setPositiveButton(spec.confirm, null)
     .create()
+  titleForm(dialog, getString(spec.title), parts.message, parts.field)
   state.attach(dialog, parts.input, kind, target)
-  val form = NameForm(dialog, parts.field, parts.input, spec.confirm, spec.busy)
+  val form = NameForm(dialog, parts.field, parts.input, parts.message, spec.confirm, spec.busy)
   dialog.prepareForm(parts.field, parts.input) { onSubmit(form) }
   dialog.show()
+  return form
+}
+
+/**
+ * Turns an open form into one that takes several names in a row: the keyboard offers "next", and
+ * the second button closes it, first submitting what is still written with [submitLast], which
+ * returns false to stay open.
+ */
+internal fun NameForm.takeSeveral(submitLast: () -> Boolean) {
+  input.imeOptions = EditorInfo.IME_ACTION_NEXT or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+  dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.apply {
+    setText(R.string.done)
+    setOnClickListener { if (name.isEmpty() || submitLast()) dialog.dismiss() }
+  }
 }
 
 private class FormParts(

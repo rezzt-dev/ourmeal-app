@@ -3,12 +3,12 @@ package ourmeal.app.controller
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
-import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import app.ourmeat.R
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import ourmeal.app.model.UserList
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -17,7 +17,7 @@ import java.util.Locale
 class ListAdapter(
   private val onOpen: (UserList) -> Unit,
   private val onRename: (UserList) -> Unit,
-  private val onDelete: (UserList) -> Unit
+  private val onMore: (UserList, View) -> Unit
 ) : RecyclerView.Adapter<ListAdapter.Holder>() {
   private val items = mutableListOf<UserList>()
   private var interactionsEnabled = true
@@ -30,10 +30,9 @@ class ListAdapter(
   class Holder(view: View) : RecyclerView.ViewHolder(view) {
     val name: TextView = view.findViewById(R.id.tvListName)
     val date: TextView = view.findViewById(R.id.tvCreatedDate)
-    val count: TextView = view.findViewById(R.id.tvItemCount)
     val progress: TextView = view.findViewById(R.id.tvProgress)
-    val bar: ProgressBar = view.findViewById(R.id.progressCompletion)
-    val delete: ImageButton = view.findViewById(R.id.btnDeleteList)
+    val bar: LinearProgressIndicator = view.findViewById(R.id.progressCompletion)
+    val more: View = view.findViewById(R.id.btnListRowActions)
   }
 
   fun submitList(newItems: List<UserList>) {
@@ -72,22 +71,21 @@ class ListAdapter(
       R.string.list_created_date,
       dateFormat.format(Date(list.createdAt))
     )
-    holder.count.text = context.resources.getQuantityString(R.plurals.item_count, total, total)
     holder.progress.text = if (total == 0) {
       context.getString(R.string.items_empty_label)
     } else {
       context.resources.getQuantityString(R.plurals.list_progress, total, done, total)
     }
     holder.bar.progress = list.getCompletionPercentage()
-    holder.bar.contentDescription = context.getString(R.string.progress_completion)
+    holder.bar.isVisible = total > 0
     holder.itemView.isEnabled = interactionsEnabled
     holder.itemView.setOnClickListener {
       if (interactionsEnabled) onOpen(list)
     }
     holder.itemView.setRenameAction(interactionsEnabled) { onRename(list) }
-    holder.delete.contentDescription = context.getString(R.string.delete_list, list.name)
-    holder.delete.isEnabled = interactionsEnabled
-    holder.delete.setOnClickListener { onDelete(list) }
+    holder.more.contentDescription = context.getString(R.string.row_actions, list.name)
+    holder.more.isEnabled = interactionsEnabled
+    holder.more.setOnClickListener { onMore(list, it) }
   }
 
   override fun getItemCount(): Int = items.size

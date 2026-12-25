@@ -3,12 +3,15 @@
 
   <!-- ESCALA TIPOGRAFICA EN HORIZONTAL: LOS TITULARES CEDEN ALTURA AL CONTENIDO -->
 
-  <dimen name="type_display">30sp</dimen>
-  <dimen name="type_headline">28sp</dimen>
+  <dimen name="type_headline">24sp</dimen>
   <dimen name="type_title">22sp</dimen>
+
+  <!-- DOS COLUMNAS: CABE MAS ANCHO -->
+
+  <dimen name="content_max_width">1120dp</dimen>
 
   <!-- MARGEN LATERAL DE LAS PANTALLAS EN HORIZONTAL -->
 
-  <dimen name="screen_gutter">32dp</dimen>
+  <dimen name="screen_gutter">24dp</dimen>
 
 </resources>

@@ -38,7 +38,8 @@
           android:id="@+id/btnBackToMain"
           style="@style/Widget.Ourmeal.Button.Text.Muted"
           android:layout_width="wrap_content"
-          android:layout_height="48dp"
+          android:layout_height="wrap_content"
+        android:layout_marginStart="-8dp"
           android:text="@string/back_to_menu"
           app:icon="@drawable/ic_arrow_back"
           app:iconTint="@color/muted" />
@@ -52,11 +53,10 @@
           android:id="@+id/btnOpenPurchases"
           style="@style/Widget.Ourmeal.Button.Text"
           android:layout_width="wrap_content"
-          android:layout_height="48dp"
+          android:layout_height="wrap_content"
           android:layout_marginStart="8dp"
           android:contentDescription="@string/purchases_open_description"
-          android:paddingStart="10dp"
-          android:paddingEnd="0dp"
+          android:layout_marginEnd="-8dp"
           android:text="@string/purchases_open"
           app:icon="@drawable/ic_history" />
       </LinearLayout>
@@ -69,18 +69,12 @@
         android:text="@string/lists_kicker" />
 
       <TextView
+        android:id="@+id/tvScreenTitle"
         style="@style/TextAppearance.Ourmeal.Headline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="@string/lists_title_first"
+        android:layout_marginTop="@dimen/space_xs"
         android:accessibilityHeading="true" />
-
-      <TextView
-        style="@style/TextAppearance.Ourmeal.Headline.Accent"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/lists_title_second" />
 
       <TextView
         style="@style/TextAppearance.Ourmeal.Muted"
@@ -128,10 +122,9 @@
         android:id="@+id/btnAddList"
         style="@style/Widget.Ourmeal.Button.Primary"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:contentDescription="@string/add_list"
-        android:text="@string/add_list"
+                android:text="@string/add_list"
         app:icon="@drawable/ic_plus" />
 
       <FrameLayout

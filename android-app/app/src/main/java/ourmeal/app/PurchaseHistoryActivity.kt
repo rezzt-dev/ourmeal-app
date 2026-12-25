@@ -63,6 +63,7 @@ class PurchaseHistoryActivity : AppCompatActivity() {
     adapter = PurchaseTripAdapter(onRepeat = ::repeatTrip, onDelete = ::confirmDelete, onToggle = ::toggleTrip)
     binding.recyclerViewPurchases.layoutManager = LinearLayoutManager(this)
     binding.recyclerViewPurchases.adapter = adapter
+    binding.tvScreenTitle.setTwoToneTitle(R.string.purchases_title_first, R.string.purchases_title_second)
     binding.btnBackToLists.setOnClickListener { finish() }
     loadHistory()
   }
@@ -83,8 +84,7 @@ class PurchaseHistoryActivity : AppCompatActivity() {
     if (showLoading) {
       binding.recyclerViewPurchases.isVisible = false
       binding.statePanel.root.isVisible = false
-      binding.loadingPanel.root.isVisible = true
-      binding.loadingPanel.bindLoading(getString(R.string.purchases_loading))
+      binding.loadingPanel.showLoading(getString(R.string.purchases_loading))
       binding.tvPurchaseCount.text = ""
     }
     loadJob = lifecycleScope.launch {

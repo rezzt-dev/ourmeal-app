@@ -25,11 +25,14 @@ object WeekUtils {
   fun startOfWeek(weekId: String): LocalDate =
     mondayOf(weekId) ?: LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
+  /** "21 – 27 dic 2026": the month and the year are only repeated when they change. */
   fun getWeekDisplay(weekId: String): String {
     val start = startOfWeek(weekId)
     val end = start.plusDays(6)
     val format = DateTimeFormatter.ofPattern("d MMM", Locale("es", "ES"))
-    return if (start.year == end.year) {
+    return if (start.year == end.year && start.month == end.month) {
+      "${start.dayOfMonth} – ${end.format(format)} ${end.year}"
+    } else if (start.year == end.year) {
       "${start.format(format)} – ${end.format(format)} ${end.year}"
     } else {
       "${start.format(format)} ${start.year} – ${end.format(format)} ${end.year}"

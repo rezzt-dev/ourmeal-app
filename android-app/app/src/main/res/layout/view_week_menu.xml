@@ -27,7 +27,7 @@
   <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="12dp"
+    android:layout_marginTop="@dimen/space_xs"
     android:background="@drawable/bg_menu_editor"
     android:orientation="vertical"
     android:padding="16dp">
@@ -65,8 +65,8 @@
     <View
       android:layout_width="match_parent"
       android:layout_height="1dp"
-      android:layout_marginTop="16dp"
-      android:layout_marginBottom="12dp"
+      android:layout_marginTop="12dp"
+      android:layout_marginBottom="@dimen/space_s"
       android:background="@color/outline"
       android:importantForAccessibility="no" />
     <LinearLayout
@@ -97,7 +97,7 @@
       android:gravity="center_vertical|start"
       android:imeOptions="actionNext|flagNoExtractUi"
       android:importantForAutofill="no"
-      android:inputType="textCapSentences|textMultiLine"
+      android:inputType="textCapSentences"
       android:maxLength="120"
       android:minHeight="48dp"
       android:paddingHorizontal="12dp"
@@ -130,8 +130,8 @@
     <View
       android:layout_width="match_parent"
       android:layout_height="1dp"
-      android:layout_marginTop="16dp"
-      android:layout_marginBottom="12dp"
+      android:layout_marginTop="12dp"
+      android:layout_marginBottom="@dimen/space_s"
       android:background="@color/outline"
       android:importantForAccessibility="no" />
     <LinearLayout
@@ -162,7 +162,7 @@
       android:gravity="center_vertical|start"
       android:imeOptions="actionDone|flagNoExtractUi"
       android:importantForAutofill="no"
-      android:inputType="textCapSentences|textMultiLine"
+      android:inputType="textCapSentences"
       android:maxLength="120"
       android:minHeight="48dp"
       android:paddingHorizontal="12dp"

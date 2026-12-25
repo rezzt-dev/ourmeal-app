@@ -4,7 +4,7 @@
   xmlns:app="http://schemas.android.com/apk/res-auto"
   android:layout_width="match_parent"
   android:layout_height="wrap_content"
-  android:layout_marginBottom="8dp"
+  android:layout_marginBottom="@dimen/space_s"
   app:cardBackgroundColor="@color/surface"
   app:cardCornerRadius="@dimen/radius_card"
   app:cardElevation="0dp"
@@ -15,11 +15,13 @@
   <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="72dp"
+    android:minHeight="56dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingStart="6dp"
-    android:paddingEnd="6dp">
+    android:paddingStart="@dimen/space_xs"
+    android:paddingTop="@dimen/space_xs"
+    android:paddingEnd="@dimen/space_xs"
+    android:paddingBottom="@dimen/space_xs">
 
     <com.google.android.material.checkbox.MaterialCheckBox
       android:id="@+id/cbItemCompleted"
@@ -33,7 +35,7 @@
       android:layout_width="0dp"
       android:layout_height="wrap_content"
       android:layout_weight="1"
-      android:layout_marginStart="6dp"
+      android:layout_marginStart="@dimen/space_xs"
       android:orientation="vertical">
 
       <TextView
@@ -56,20 +58,17 @@
       android:id="@+id/btnItemPrice"
       style="@style/Widget.Ourmeal.Button.Price"
       android:layout_width="wrap_content"
-      android:layout_height="48dp"
-      android:layout_marginStart="4dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="@dimen/space_xs"
       android:contentDescription="@string/price_label"
       app:icon="@drawable/ic_price_tag"
       app:iconGravity="textStart" />
 
-    <ImageButton
-      android:id="@+id/btnDeleteItem"
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnItemActions"
+      style="@style/Widget.Ourmeal.Button.More"
       android:layout_width="48dp"
       android:layout_height="48dp"
-      android:background="?attr/selectableItemBackgroundBorderless"
-      android:contentDescription="@string/delete_item_generic"
-      android:padding="13dp"
-      android:src="@drawable/ic_delete"
-      app:tint="@color/muted" />
+      android:contentDescription="@string/row_actions_generic" />
   </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

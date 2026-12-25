@@ -33,7 +33,8 @@
           android:id="@+id/btnBackToLists"
           style="@style/Widget.Ourmeal.Button.Text.Muted"
           android:layout_width="wrap_content"
-          android:layout_height="48dp"
+          android:layout_height="wrap_content"
+        android:layout_marginStart="-8dp"
           android:text="@string/back_to_lists"
           app:icon="@drawable/ic_arrow_back"
           app:iconTint="@color/muted" />
@@ -45,19 +46,13 @@
           android:layout_marginTop="6dp"
           android:text="@string/purchases_kicker" />
 
-        <TextView
-          style="@style/TextAppearance.Ourmeal.Headline"
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="6dp"
-          android:accessibilityHeading="true"
-          android:text="@string/purchases_title_first" />
-
-        <TextView
-          style="@style/TextAppearance.Ourmeal.Headline.Accent"
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:text="@string/purchases_title_second" />
+      <TextView
+        android:id="@+id/tvScreenTitle"
+        style="@style/TextAppearance.Ourmeal.Headline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:accessibilityHeading="true" />
 
         <TextView
           style="@style/TextAppearance.Ourmeal.Muted"

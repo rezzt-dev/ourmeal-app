@@ -31,4 +31,26 @@
     android:layout_marginTop="2dp"
     android:importantForAccessibility="no"
     android:textColor="@color/muted" />
+
+  <!-- One dot per meal, lunch and dinner: filled once planned. Also said in the description. -->
+  <LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_xs"
+    android:importantForAccessibility="no"
+    android:orientation="horizontal">
+
+    <View
+      android:id="@+id/dotLunch"
+      android:layout_width="8dp"
+      android:layout_height="8dp"
+      android:background="@drawable/bg_meal_dot" />
+
+    <View
+      android:id="@+id/dotDinner"
+      android:layout_width="8dp"
+      android:layout_height="8dp"
+      android:layout_marginStart="@dimen/space_xs"
+      android:background="@drawable/bg_meal_dot" />
+  </LinearLayout>
 </LinearLayout>

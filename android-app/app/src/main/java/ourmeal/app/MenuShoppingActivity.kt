@@ -172,8 +172,7 @@ class MenuShoppingActivity : AppCompatActivity() {
   private fun showLoading() {
     hideContent()
     binding.statePanel.root.isVisible = false
-    binding.loadingPanel.root.isVisible = true
-    binding.loadingPanel.bindLoading(getString(R.string.menu_shopping_loading))
+    binding.loadingPanel.showLoading(getString(R.string.menu_shopping_loading))
   }
 
   private fun hideContent() {
@@ -188,7 +187,7 @@ class MenuShoppingActivity : AppCompatActivity() {
       title = getString(R.string.menu_shopping_invalid_week),
       body = "",
       icon = R.drawable.ic_alert,
-      actionLabel = getString(R.string.back_to_menu),
+      actionLabel = getString(R.string.back_to_menu_action),
       onAction = ::finish
     )
   }
@@ -205,7 +204,7 @@ class MenuShoppingActivity : AppCompatActivity() {
     title = getString(R.string.menu_shopping_empty_title),
     body = getString(R.string.menu_shopping_empty_body),
     icon = R.drawable.ic_basket,
-    actionLabel = getString(R.string.back_to_menu),
+    actionLabel = getString(R.string.back_to_menu_action),
     onAction = ::finish
   )
 
@@ -448,6 +447,8 @@ class MenuShoppingActivity : AppCompatActivity() {
     }
     binding.btnConfirmShopping.text = if (isSaving) {
       getString(R.string.adding)
+    } else if (preview.added == 0) {
+      getString(R.string.menu_shopping_confirm_none)
     } else {
       resources.getQuantityString(R.plurals.menu_shopping_confirm, preview.added, preview.added)
     }

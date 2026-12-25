@@ -1,12 +1,13 @@
 package ourmeal.app.controller
 
 import android.graphics.Paint
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import app.ourmeat.R
@@ -21,7 +22,7 @@ class ItemAdapter(
   private val onCheck: (ListItem, Boolean) -> Unit,
   private val onRename: (ListItem) -> Unit,
   private val onPrice: (ListItem) -> Unit,
-  private val onDelete: (ListItem) -> Unit
+  private val onMore: (ListItem, View) -> Unit
 ) : RecyclerView.Adapter<ItemAdapter.Holder>() {
   private val rows = mutableListOf<Row>()
   private var interactionsEnabled = true
@@ -40,7 +41,7 @@ class ItemAdapter(
     val name: TextView = view.findViewById(R.id.tvItemName)
     val status: TextView = view.findViewById(R.id.tvItemStatus)
     val price: MaterialButton = view.findViewById(R.id.btnItemPrice)
-    val delete: ImageButton = view.findViewById(R.id.btnDeleteItem)
+    val more: View = view.findViewById(R.id.btnItemActions)
   }
 
   fun submitList(newItems: List<ListItem>) {
@@ -88,44 +89,41 @@ class ItemAdapter(
       holder.name.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
     }
     holder.name.alpha = if (item.isCompleted) 0.55f else 1f
-    holder.status.text = statusText(holder.status, item, price)
-    holder.status.setTextColor(
-      ContextCompat.getColor(
-        context,
-        if (item.isCompleted) R.color.sage else R.color.muted
-      )
-    )
+    val amount = amountText(holder.status, item, price)
+    holder.status.text = amount
+    holder.status.isVisible = amount.isNotEmpty()
     holder.check.setOnCheckedChangeListener(null)
     holder.check.isChecked = item.isCompleted
     holder.check.isEnabled = interactionsEnabled
-    holder.delete.isEnabled = interactionsEnabled
+    holder.more.isEnabled = interactionsEnabled
     holder.itemView.isEnabled = interactionsEnabled
     holder.check.contentDescription = context.getString(
       if (item.isCompleted) R.string.mark_pending else R.string.mark_bought,
       item.name
     )
-    holder.check.setOnCheckedChangeListener { _, checked -> onCheck(item, checked) }
+    holder.check.setOnCheckedChangeListener { view, checked ->
+      if (checked) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+      onCheck(item, checked)
+    }
     holder.itemView.setOnClickListener {
       if (interactionsEnabled) holder.check.toggle()
     }
     holder.itemView.setRenameAction(interactionsEnabled) { onRename(item) }
     bindPrice(holder.price, item, price)
-    holder.delete.contentDescription = context.getString(R.string.delete_item, item.name)
-    holder.delete.setOnClickListener { onDelete(item) }
+    holder.more.contentDescription = context.getString(R.string.row_actions, item.name)
+    holder.more.setOnClickListener { onMore(item, it) }
   }
 
-  /** "Pendiente", followed by how many units and, when known, what one of them costs. */
-  private fun statusText(view: TextView, item: ListItem, price: ShownPrice?): String {
+  /**
+   * How many units and, when known, what one of them costs; empty for a single unit. Whether it
+   * is bought is already said by the box, the strikethrough and the check box's own state.
+   */
+  private fun amountText(view: TextView, item: ListItem, price: ShownPrice?): String {
     val context = view.context
-    val status = context.getString(if (item.isCompleted) R.string.item_status_bought else R.string.item_status_pending)
-    if (item.units <= 1) return status
-    val amount = if (price == null) {
-      context.resources.getQuantityString(R.plurals.quantity_units, item.units, item.units)
-    } else {
-      val unit = formatPrice(price.cents)
-      context.getString(R.string.price_unit_total, item.units, if (price.remembered) "\u2248\u00A0$unit" else unit)
-    }
-    return context.getString(R.string.item_status_with, status, amount)
+    if (item.units <= 1) return ""
+    if (price == null) return context.resources.getQuantityString(R.plurals.quantity_units, item.units, item.units)
+    val unit = formatPrice(price.cents)
+    return context.getString(R.string.price_unit_total, item.units, if (price.remembered) "\u2248\u00A0$unit" else unit)
   }
 
   /**

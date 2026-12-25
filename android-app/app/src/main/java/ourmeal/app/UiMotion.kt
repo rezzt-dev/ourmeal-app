@@ -3,10 +3,10 @@ package ourmeal.app
 import android.animation.ValueAnimator
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import android.widget.ProgressBar
 import androidx.core.view.isVisible
+import com.google.android.material.progressindicator.LinearProgressIndicator
 
-/** Short state transitions shared by the three screens. System animation settings take precedence. */
+/** Short state transitions shared by the screens. System animation settings take precedence. */
 internal fun View.reveal() {
   val wasHidden = !isVisible
   animate().cancel()
@@ -26,11 +26,5 @@ internal fun View.reveal() {
     .start()
 }
 
-internal fun ProgressBar.setProgressWithMotion(value: Int) {
-  val target = value.coerceIn(0, max)
-  if (ValueAnimator.areAnimatorsEnabled() && isShown) {
-    setProgress(target, true)
-  } else {
-    progress = target
-  }
-}
+internal fun LinearProgressIndicator.setProgressWithMotion(value: Int) =
+  setProgressCompat(value.coerceIn(0, max), ValueAnimator.areAnimatorsEnabled() && isShown)

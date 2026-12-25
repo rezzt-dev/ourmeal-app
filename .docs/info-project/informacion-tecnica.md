@@ -60,7 +60,7 @@ el código de `app/src/main/java/ourmeal/app/` sigue una separación sencilla de
 - tema único oscuro (`Theme.Ourmeal`, basado en `Theme.Material3.Dark.NoActionBar`), forzado en `OurmealApplication` con independencia del tema del teléfono.
 - colores en `res/values/colors.xml`, estilos en `res/values/themes.xml` y textos, plurales y descripciones accesibles en `res/values/strings.xml`.
 - tipografías variables en `res/font/`: `bricolage_grotesque_display` para titulares, `bricolage_grotesque` para títulos y `source_sans_3` para la interfaz. cada familia xml fija los ejes de peso y tamaño óptico de su fichero `*_variable.ttf`, y los tamaños de la escala viven en `res/values/dimens.xml`, con variantes en `res/values-land/`.
-- variantes horizontales de todas las pantallas en `res/layout-land/`.
+- variantes de dos columnas de todas las pantallas en `res/layout-w600dp-land/`; una ventana horizontal más estrecha usa la de una columna.
 
 ## PERSISTENCIA
 

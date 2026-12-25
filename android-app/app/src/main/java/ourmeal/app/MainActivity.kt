@@ -118,16 +118,17 @@ class MainActivity : AppCompatActivity() {
       ?: fallbackDay
     selectedDayIndex = selectedDayIndex.coerceIn(0, WeeklyMeals.DAYS.lastIndex)
 
-    binding.btnPreviousWeek.setOnClickListener { changeWeek(WeekUtils.getPreviousWeek(currentWeekId)) }
-    binding.btnNextWeek.setOnClickListener { changeWeek(WeekUtils.getNextWeek(currentWeekId)) }
-    binding.btnToday.setOnClickListener { goToToday() }
+    binding.weekBar.btnPreviousWeek.setOnClickListener { changeWeek(WeekUtils.getPreviousWeek(currentWeekId)) }
+    binding.weekBar.btnNextWeek.setOnClickListener { changeWeek(WeekUtils.getNextWeek(currentWeekId)) }
+    binding.weekBar.btnToday.setOnClickListener { goToToday() }
     binding.btnOpenLists.setOnClickListener {
       startActivity(Intent(this, ListActivity::class.java))
     }
-    binding.btnOpenCalendar.setOnClickListener { openWeekPicker() }
+    binding.weekBar.btnOpenCalendar.setOnClickListener { openWeekPicker() }
     binding.btnPrepareShopping.setOnClickListener { openShoppingPrep() }
     binding.btnShareMenu.setOnClickListener { showShareOptions(it) }
     binding.btnMenuTools.setOnClickListener { showMenuTools(it) }
+    binding.tvScreenTitle.setTwoToneTitle(R.string.home_title_first, R.string.home_title_second)
     setupMealFields()
     setupSuggestions()
     loadWeek()
@@ -158,15 +159,14 @@ class MainActivity : AppCompatActivity() {
     previousWeekMeals = null
     history = null
     binding.btnMenuTools.isEnabled = false
-    binding.tvWeekTitle.text = WeekUtils.getWeekDisplay(weekId)
-    binding.btnToday.isVisible = weekId != WeekUtils.getCurrentWeekId()
+    binding.weekBar.tvWeekTitle.text = WeekUtils.getWeekDisplay(weekId)
+    binding.weekBar.btnToday.isVisible = weekId != WeekUtils.getCurrentWeekId()
     binding.menuBoard.layoutDaySelector.removeAllViews()
     dayChips.clear()
     binding.menuBoard.root.isVisible = false
     binding.prepareShoppingPanel.isVisible = false
     binding.menuError.root.isVisible = false
-    binding.menuLoading.root.isVisible = true
-    binding.menuLoading.bindLoading(getString(R.string.menu_loading))
+    binding.menuLoading.showLoading(getString(R.string.menu_loading))
 
     val knownSettings = settings
     loadJob = lifecycleScope.launch {
@@ -241,11 +241,6 @@ class MainActivity : AppCompatActivity() {
       val isToday = date == today
       chip.tvChipDay.text = day.take(3)
       chip.tvChipDate.text = date.format(dayNumberFormat)
-      chip.root.contentDescription = getString(
-        if (isToday) R.string.menu_day_today_description else R.string.menu_day_description,
-        day,
-        date.format(dateFormat)
-      )
       chip.root.setOnClickListener { selectDay(index) }
       dayChips.add(DayChip(chip, date, isToday))
       binding.menuBoard.layoutDaySelector.addView(chip.root)
@@ -265,6 +260,33 @@ class MainActivity : AppCompatActivity() {
     binding.menuBoard.daySelectorScroll.doOnLayout { scroll ->
       val share = (scroll.width - scroll.paddingLeft - scroll.paddingRight) / WeeklyMeals.DAYS.size
       dayChips.forEach { it.binding.root.minimumWidth = share }
+    }
+  }
+
+  /** Shows on each day which meals are planned, with a dot per meal and in words. */
+  private fun updatePlannedMarks() {
+    val plan = currentWeeklyMeals ?: return
+    dayChips.forEachIndexed { index, chip ->
+      val day = WeeklyMeals.DAYS[index]
+      val meal = plan.getMealForDay(day)
+      val lunch = meal.comida.isNotBlank()
+      val dinner = meal.cena.isNotBlank()
+      chip.binding.dotLunch.isActivated = lunch
+      chip.binding.dotDinner.isActivated = dinner
+      val date = getString(
+        if (chip.isToday) R.string.menu_day_today_description else R.string.menu_day_description,
+        day,
+        chip.date.format(dateFormat)
+      )
+      val planned = getString(
+        when {
+          lunch && dinner -> R.string.menu_day_planned_both
+          lunch -> R.string.menu_day_planned_lunch
+          dinner -> R.string.menu_day_planned_dinner
+          else -> R.string.menu_day_planned_none
+        }
+      )
+      chip.binding.root.contentDescription = getString(R.string.menu_day_description, date, planned)
     }
   }
 
@@ -323,6 +345,13 @@ class MainActivity : AppCompatActivity() {
         }
       }
     }
+    dayChips.forEachIndexed { index, chip ->
+      val tint = ColorStateList.valueOf(
+        ContextCompat.getColor(this, if (index == selectedDayIndex) R.color.canvas else R.color.sage)
+      )
+      chip.binding.dotLunch.backgroundTintList = tint
+      chip.binding.dotDinner.backgroundTintList = tint
+    }
     // Wait until the visible board is measured before centering its selection.
     binding.menuBoard.daySelectorScroll.doOnLayout { scroll ->
       dayChips.getOrNull(selectedDayIndex)?.binding?.root?.let { selected ->
@@ -336,6 +365,12 @@ class MainActivity : AppCompatActivity() {
   private fun setupMealFields() {
     watchMeal(binding.menuBoard.etComida, MealSlot.COMIDA)
     watchMeal(binding.menuBoard.etCena, MealSlot.CENA)
+    // A multi-line input type would swap the keyboard's Next and Done keys for a line break, so
+    // long dishes wrap here while their type stays single-line.
+    listOf(binding.menuBoard.etComida, binding.menuBoard.etCena).forEach { field ->
+      field.setHorizontallyScrolling(false)
+      field.maxLines = MEAL_FIELD_MAX_LINES
+    }
     // Focus arrives before the keyboard shrinks the window, so scroll again once it has.
     binding.mainScroll.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
       if (bottom - top >= oldBottom - oldTop) return@addOnLayoutChangeListener
@@ -512,9 +547,10 @@ class MainActivity : AppCompatActivity() {
 
   private fun updateWeekProgress() {
     val plan = currentWeeklyMeals ?: return
+    updatePlannedMarks()
     val filled = plan.plannedCount()
     val total = WeeklyMeals.DAYS.size * 2
-    binding.tvWeekProgress.text =
+    binding.weekBar.tvWeekProgress.text =
       resources.getQuantityString(R.plurals.week_progress, total, filled, total)
     // The hint explains both disabled actions in words, not only by their color.
     binding.btnPrepareShopping.isEnabled = filled > 0
@@ -921,6 +957,7 @@ class MainActivity : AppCompatActivity() {
     private const val STATE_WEEK_ID = "week_id"
     private const val STATE_SELECTED_DAY = "selected_day"
     private const val WEEK_PICKER_TAG = "week_picker"
+    private const val MEAL_FIELD_MAX_LINES = 6
     private const val SAVE_DELAY_MS = 700L
     private const val SHARE_AS_TEXT = 1
     private const val SHARE_AS_IMAGE = 2

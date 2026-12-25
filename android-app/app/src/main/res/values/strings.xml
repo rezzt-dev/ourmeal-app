@@ -5,13 +5,15 @@
   <string name="home_wordmark">OurMeal</string>
   <string name="home_title_first">Tu semana,</string>
   <string name="home_title_second">sobre la mesa.</string>
-  <string name="home_intro">Menos improvisar. Más disfrutar.</string>
-  <string name="week_label">El menú de la semana</string>
   <string name="week_today_action">Volver a hoy</string>
   <string name="week_pick_date">Elegir fecha</string>
   <string name="menu_section_title">El menú</string>
   <string name="menu_day_description">%1$s, %2$s</string>
   <string name="menu_day_today_description">%1$s, %2$s, hoy</string>
+  <string name="menu_day_planned_both">comida y cena planificadas</string>
+  <string name="menu_day_planned_lunch">falta la cena</string>
+  <string name="menu_day_planned_dinner">falta la comida</string>
+  <string name="menu_day_planned_none">sin planificar</string>
   <string name="menu_loading">Cargando tu menú…</string>
   <string name="menu_error_title">No pudimos abrir tu menú.</string>
   <string name="menu_error_body">Tus datos siguen guardados. Vuelve a intentarlo.</string>
@@ -137,6 +139,7 @@
     <item quantity="one">%d plato</item>
     <item quantity="other">%d platos</item>
   </plurals>
+  <string name="menu_shopping_confirm_none">Añadir a la lista</string>
   <plurals name="menu_shopping_confirm">
     <item quantity="one">Añadir %d producto</item>
     <item quantity="other">Añadir %d productos</item>
@@ -170,20 +173,17 @@
   <string name="lists_error_title">No pudimos abrir tus listas.</string>
   <string name="lists_error_body">Tus datos siguen guardados. Vuelve a intentarlo.</string>
   <string name="add_list">Nueva lista</string>
-  <string name="list_created">Lista creada.</string>
   <string name="list_create_error">No se pudo guardar. Inténtalo de nuevo.</string>
   <string name="list_name_label">Nombre de la lista</string>
   <string name="list_name_required">Escribe un nombre para la lista</string>
   <string name="list_created_date">Creada el %1$s</string>
-  <string name="list_open">Abrir lista</string>
-  <string name="delete_list_generic">Eliminar lista</string>
-  <string name="delete_item_generic">Eliminar producto</string>
   <string name="delete_list_title">Eliminar lista</string>
   <string name="delete_list_message">¿Eliminar «%1$s» y todos sus productos?</string>
   <string name="delete_list_message_empty">¿Eliminar «%1$s»?</string>
   <string name="list_deleted">Lista eliminada.</string>
   <string name="list_delete_error">No se pudo eliminar la lista.</string>
-  <string name="back_to_menu">Volver al menú</string>
+  <string name="back_to_menu">Menú</string>
+  <string name="back_to_menu_action">Volver al menú</string>
 
   <!-- Detalle de lista -->
   <string name="detail_kicker">Lista de la compra</string>
@@ -195,7 +195,6 @@
   <string name="detail_missing_body">Vuelve a mis listas para elegir otra.</string>
   <string name="back_to_lists">Mis listas</string>
   <string name="back_to_lists_action">Volver a mis listas</string>
-  <string name="items_section_title">Productos</string>
   <string name="items_empty_title">Todavía no hay productos.</string>
   <string name="items_empty_body">Añade el primero y prepara tu próxima compra.</string>
   <string name="items_empty_label">Una lista en blanco</string>
@@ -207,23 +206,21 @@
   <string name="add_item_message">¿Qué necesitas para tu próxima compra?</string>
   <string name="item_name_label">Producto</string>
   <string name="item_name_required">Escribe el nombre del producto</string>
-  <string name="item_added">Producto añadido.</string>
+  <string name="item_added_next">Añadido: %1$s. Escribe el siguiente.</string>
   <string name="item_exists">Ese producto ya está en la lista</string>
   <string name="item_save_error">No se pudo guardar. Inténtalo de nuevo.</string>
-  <string name="item_deleted">Producto eliminado.</string>
+  <string name="item_deleted">Se eliminó «%1$s».</string>
   <string name="item_delete_error">No se pudo eliminar el producto.</string>
   <string name="item_toggle_error">No se pudo guardar el cambio.</string>
-  <string name="delete_item_title">Eliminar producto</string>
-  <string name="delete_item_message">¿Eliminar «%1$s» de esta lista?</string>
   <string name="mark_bought">Marcar %1$s como comprado</string>
   <string name="mark_pending">Marcar %1$s como pendiente</string>
-  <string name="item_status_pending">Pendiente</string>
-  <string name="item_status_bought">Comprado</string>
-  <string name="delete_item">Eliminar %1$s</string>
-  <string name="delete_list">Eliminar %1$s</string>
+  <string name="row_actions">Más acciones de %1$s</string>
+  <string name="row_actions_generic">Más acciones</string>
   <string name="share_list">Compartir lista</string>
   <string name="share_chooser">Compartir lista con</string>
   <string name="share_header">OurMeal · lista de la compra</string>
+  <string name="share_line_pending">☐ %1$s</string>
+  <string name="share_line_bought">☑ %1$s</string>
   <string name="share_error">No hay ninguna app disponible para compartir la lista.</string>
 
   <!-- Editar nombres y reutilizar listas -->
@@ -292,6 +289,7 @@
   <string name="price_add_description">Anotar la cantidad o el precio de %1$s</string>
   <string name="price_edit_description">%1$s cuesta %2$s. Cambiar la cantidad o el precio</string>
   <string name="price_remembered_description">%1$s costó %2$s la última vez. Anotar la cantidad o el precio</string>
+  <string name="price_action">Cantidad y precio</string>
   <string name="price_title">Cantidad y precio de «%1$s»</string>
   <string name="price_message">Escribe lo que cuesta una unidad: OurMeal lo multiplica por la cantidad y lo recordará la próxima vez que lo pongas en una lista.</string>
   <string name="price_message_remembered">La última vez una unidad costó %1$s. Cámbialo si ha subido o bajado.</string>
@@ -313,7 +311,6 @@
   <string name="item_with_quantity">%1$s × %2$d</string>
   <string name="price_unit_total">%1$d × %2$s</string>
   <string name="price_form_total">Total: %1$d × %2$s = %3$s</string>
-  <string name="item_status_with">%1$s · %2$s</string>
   <plurals name="price_edit_description_units">
     <item quantity="one">%1$s: %3$d unidad a %2$s, %4$s en total. Cambiar la cantidad o el precio</item>
     <item quantity="other">%1$s: %3$d unidades a %2$s cada una, %4$s en total. Cambiar la cantidad o el precio</item>
@@ -422,7 +419,8 @@
   <string name="retry">Reintentar</string>
   <string name="create">Crear lista</string>
   <string name="creating">Creando…</string>
-  <string name="add">Añadir producto</string>
+  <string name="add">Añadir</string>
+  <string name="done">Listo</string>
   <string name="adding">Añadiendo…</string>
   <string name="cancel">Cancelar</string>
   <string name="delete">Eliminar</string>
@@ -439,8 +437,8 @@
     <item quantity="other">%d productos</item>
   </plurals>
   <plurals name="week_progress">
-    <item quantity="one">%1$d de %2$d comida planificada</item>
-    <item quantity="other">%1$d de %2$d comidas planificadas</item>
+    <item quantity="one">%1$d de %2$d plato</item>
+    <item quantity="other">%1$d de %2$d platos</item>
   </plurals>
   <plurals name="list_progress">
     <item quantity="one">%1$d de %2$d comprado</item>

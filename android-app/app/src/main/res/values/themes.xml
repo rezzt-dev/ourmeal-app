@@ -16,6 +16,14 @@
     <item name="colorSurfaceVariant">@color/surface_raised</item>
     <item name="colorOnSurfaceVariant">@color/muted</item>
     <item name="colorOutline">@color/outline</item>
+    <item name="colorOutlineVariant">@color/outline</item>
+    <item name="colorSurfaceContainerLowest">@color/canvas</item>
+    <item name="colorSurfaceContainerLow">@color/surface</item>
+    <item name="colorSurfaceContainer">@color/surface_raised</item>
+    <item name="colorSurfaceContainerHigh">@color/surface_raised</item>
+    <item name="colorSurfaceContainerHighest">@color/surface_raised</item>
+    <item name="colorSecondaryContainer">@color/surface_raised</item>
+    <item name="colorOnSecondaryContainer">@color/ink</item>
     <item name="colorError">@color/error</item>
     <item name="android:colorBackground">@color/canvas</item>
     <item name="android:windowBackground">@color/canvas</item>
@@ -56,27 +64,13 @@
 
   <!-- TIPOGRAFIA -->
 
-  <style name="TextAppearance.Ourmeal.Display" parent="TextAppearance.Material3.DisplaySmall">
+  <style name="TextAppearance.Ourmeal.Headline" parent="TextAppearance.Material3.DisplaySmall">
     <item name="android:fontFamily">@font/bricolage_grotesque_display</item>
     <item name="fontFamily">@font/bricolage_grotesque_display</item>
     <item name="android:textFontWeight">800</item>
     <item name="android:textColor">@color/ink</item>
-    <item name="android:textSize">@dimen/type_display</item>
-    <item name="android:letterSpacing">-0.005</item>
-    <item name="android:lineSpacingMultiplier">0.96</item>
-  </style>
-
-  <style name="TextAppearance.Ourmeal.Display.Accent" parent="TextAppearance.Ourmeal.Display">
-    <item name="android:textColor">@color/brand</item>
-  </style>
-
-  <style name="TextAppearance.Ourmeal.Headline" parent="TextAppearance.Ourmeal.Display">
     <item name="android:textSize">@dimen/type_headline</item>
     <item name="android:letterSpacing">-0.01</item>
-  </style>
-
-  <style name="TextAppearance.Ourmeal.Headline.Accent" parent="TextAppearance.Ourmeal.Headline">
-    <item name="android:textColor">@color/brand</item>
   </style>
 
   <style name="TextAppearance.Ourmeal.Wordmark" parent="TextAppearance.Material3.TitleMedium">
@@ -319,8 +313,8 @@
     <item name="iconTint">@color/brand</item>
     <item name="iconPadding">8dp</item>
     <item name="iconSize">18dp</item>
-    <item name="android:paddingStart">0dp</item>
-    <item name="android:paddingEnd">10dp</item>
+    <item name="android:paddingStart">8dp</item>
+    <item name="android:paddingEnd">8dp</item>
   </style>
 
   <style name="Widget.Ourmeal.Button.Icon" parent="Widget.Material3.Button.IconButton.Outlined">
@@ -388,6 +382,34 @@
 
   <style name="TextAppearance.Ourmeal.Price" parent="TextAppearance.Ourmeal.Body.Strong">
     <item name="android:fontFeatureSettings">"tnum"</item>
+  </style>
+
+  <!-- Overflow of a row or card: every gesture of the row is also here. -->
+  <style name="Widget.Ourmeal.Button.More" parent="Widget.Ourmeal.Button.Text">
+    <item name="android:minWidth">48dp</item>
+    <item name="android:paddingStart">0dp</item>
+    <item name="android:paddingEnd">0dp</item>
+    <item name="icon">@drawable/ic_more_vert</item>
+    <item name="iconGravity">textStart</item>
+    <item name="iconPadding">0dp</item>
+    <item name="iconSize">22dp</item>
+    <item name="iconTint">@color/muted</item>
+    <item name="rippleColor">@color/hairline</item>
+  </style>
+
+  <style name="Widget.Ourmeal.Button.More.OnCream">
+    <item name="iconTint">@color/cream_muted</item>
+    <item name="rippleColor">@color/ripple_dark</item>
+  </style>
+
+  <!-- Progress of a list, always on a light surface. -->
+  <style name="Widget.Ourmeal.Progress" parent="Widget.Material3.LinearProgressIndicator">
+    <item name="android:indeterminate">false</item>
+    <item name="android:max">100</item>
+    <item name="indicatorColor">@color/cream_deep</item>
+    <item name="trackStopIndicatorSize">0dp</item>
+    <item name="trackCornerRadius">3dp</item>
+    <item name="trackThickness">6dp</item>
   </style>
 
   <!-- CAMPOS DE TEXTO -->
@@ -556,14 +578,17 @@
     <item name="android:fontFamily">@font/bricolage_grotesque</item>
     <item name="fontFamily">@font/bricolage_grotesque</item>
     <item name="android:textFontWeight">700</item>
-    <item name="android:textSize">22sp</item>
+    <item name="android:textSize">@dimen/type_dialog_title</item>
     <item name="android:textColor">@color/ink</item>
     <item name="android:letterSpacing">-0.01</item>
   </style>
 
+  <!-- Back button: neutral ripple with room around the icon; the negative margin keeps it on the gutter. -->
   <style name="Widget.Ourmeal.Button.Text.Muted" parent="Widget.Ourmeal.Button.Text">
     <item name="android:textColor">@color/muted</item>
     <item name="iconTint">@color/muted</item>
+    <item name="rippleColor">@color/hairline</item>
+    <item name="android:paddingStart">8dp</item>
   </style>
 
   <style name="Widget.Ourmeal.Button.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
