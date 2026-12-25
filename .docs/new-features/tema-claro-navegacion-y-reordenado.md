@@ -32,10 +32,10 @@ no las reabras durante la implementación.
 
 | tema | decisión |
 |---|---|
-| tema claro | se añade uno claro. la aplicación sigue el tema del sistema, sin selector propio |
+| tema claro | se añade uno claro. la aplicación sigue el tema del sistema, sin selector propio. ampliado después: `Ajustes` permite elegir claro u oscuro |
 | navegación | barra inferior con `Menú`, `Listas` y `Compras`; carril lateral en ventanas anchas |
 | color dinámico | no se usa. la paleta de la marca se conserva en los dos temas |
-| reordenar al marcar | espera breve y desplazamiento animado |
+| reordenar al marcar | espera breve y desplazamiento animado. cambiado después: la espera se retiró y el producto se mueve al momento |
 | funciones nuevas | ninguna más: ni vista de siete días, ni mover platos, ni autocompletar productos, ni dos paneles en tableta vertical |
 
 la aplicación gusta como está. fuera de estos tres bloques, el tema oscuro debe verse igual que ahora y ningún texto, flujo o tamaño cambia salvo donde se indica.

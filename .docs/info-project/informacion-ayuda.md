@@ -42,7 +42,9 @@ la aplicación recuerda los ingredientes que escribes para cada plato. la próxi
 
 la barra inferior tiene tres secciones: `Menú`, `Listas` y `Compras`. en pantallas anchas o con el móvil en horizontal aparece a un lado. toca la sección en la que ya estás para subir al principio, y usa el gesto de atrás para volver al menú.
 
-la aplicación se ve clara u oscura según el tema de tu teléfono.
+### CAMBIAR EL TEMA
+
+la aplicación se ve clara u oscura según el tema de tu teléfono. para elegir otro, toca el engranaje de la parte superior del menú y marca `Claro`, `Oscuro` o `Igual que el teléfono`. el cambio se aplica al momento y se recuerda. el widget de la pantalla de inicio sigue siempre el tema del teléfono.
 
 ### TUS LISTAS DE LA COMPRA
 
@@ -59,7 +61,7 @@ cada lista muestra su fecha de creación, cuántos productos tiene y cuántos es
 dentro de una lista:
 
 1. toca `Añadir` y escribe el producto. si ya está en la lista, aunque lo escribas con mayúsculas o tildes distintas, la aplicación te avisa y no lo repite. el formulario sigue abierto para escribir el siguiente; cuando acabes, toca `Listo`, que también añade lo que quede escrito.
-2. mientras compras, toca un producto o su casilla para marcarlo como comprado. el progreso de la parte superior se actualiza. si sigues tu recorrido, el producto espera un momento y después baja al final.
+2. mientras compras, toca un producto o su casilla para marcarlo como comprado. el progreso de la parte superior se actualiza. si sigues tu recorrido, el producto baja al final al momento.
 3. para quitar un producto, toca `⋮` y elige `Eliminar`. justo después puedes tocar `Deshacer`.
 
 ### TU RECORRIDO POR LA TIENDA

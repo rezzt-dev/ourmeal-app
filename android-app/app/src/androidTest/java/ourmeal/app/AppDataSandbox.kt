@@ -2,6 +2,7 @@ package ourmeal.app
 
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.rules.ExternalResource
+import ourmeal.app.controller.AppSettingsManager
 import ourmeal.app.controller.DataManager
 import ourmeal.app.controller.DishSuggestionManager
 import ourmeal.app.controller.MealDataManager
@@ -36,6 +37,7 @@ class AppDataSandbox : ExternalResource() {
     runCatching { ShoppingRouteManager(context).load() }
     runCatching { PurchaseHistoryManager(context).load() }
     runCatching { ProductPriceManager(context).load() }
+    runCatching { AppSettingsManager(context).load() }
     restoreBackup()
   }
 

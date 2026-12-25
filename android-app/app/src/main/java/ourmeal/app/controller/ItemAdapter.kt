@@ -61,9 +61,6 @@ class ItemAdapter(
     result.dispatchUpdatesTo(this)
   }
 
-  /** Product ids in the order on screen. */
-  fun shownIds(): List<Long> = rows.map { it.item.id }
-
   /** Shows [prices] on the products without a price of their own, keeping the current order. */
   fun setRememberedPrices(prices: Map<String, Long>) {
     if (remembered == prices) return

@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import ourmeal.app.controller.AppSettingsManager
 import ourmeal.app.controller.DishSuggestionManager
 import ourmeal.app.controller.MealDataManager
 import ourmeal.app.model.DishHistory
@@ -118,12 +119,28 @@ class MainActivity : AppCompatActivity() {
     binding.btnPrepareShopping.setOnClickListener { openShoppingPrep() }
     binding.btnShareMenu.setOnClickListener { showShareOptions(it) }
     binding.btnMenuTools.setOnClickListener { showMenuTools(it) }
+    binding.btnSettings.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
     binding.tvScreenTitle.setTwoToneTitle(R.string.home_title_first, R.string.home_title_second)
     setupMealFields()
     setupSuggestions()
     loadWeek()
     // Opening the app also brings the home screen widget up to date, for example after midnight.
-    if (savedInstanceState == null) TodayMenuWidget.requestRefresh(applicationContext)
+    if (savedInstanceState == null) {
+      TodayMenuWidget.requestRefresh(applicationContext)
+      syncTheme()
+    }
+  }
+
+  /** The system keeps the theme of the app, but not on a new phone restored from a backup. */
+  private fun syncTheme() {
+    lifecycleScope.launch(Dispatchers.IO) {
+      val settings = try {
+        AppSettingsManager(applicationContext).load()
+      } catch (_: IOException) {
+        return@launch
+      }
+      applicationContext.applyTheme(settings.theme)
+    }
   }
 
   /**

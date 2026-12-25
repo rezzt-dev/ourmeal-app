@@ -47,6 +47,7 @@ cuaderno de seguimiento del pulido visual y de experiencia de la aplicación and
 | widget `Menú de hoy` | `TodayMenuWidget.kt` | verificado en el lanzador, tamaño ancho, en los dos temas |
 | icono y arranque | `mipmap-*`, `themes.xml` | icono sin cambios; arranque claro verificado |
 | tema claro | `values/colors.xml`, `values-night/colors.xml` | pulido |
+| ajustes | `layout/activity_settings.xml`, `SettingsActivity.kt` | pulido en los dos temas |
 | barra y carril de secciones | `MainNavigation.kt` | pulido |
 
 ## PENDIENTE
@@ -78,7 +79,7 @@ sin decisiones abiertas. el mantenedor las resolvió el 2026-12-25:
 | --- | --- |
 | tema claro | hecho |
 | barra inferior con menú, listas y compras | hecho |
-| espera y animación al reordenar un producto marcado | hecho |
+| espera y animación al reordenar un producto marcado | la animación se mantiene; la espera se retiró a petición del mantenedor |
 | color dinámico | descartado: se conserva la identidad de la marca |
 | ver toda la semana, mover un plato, autocompletar productos | descartados por ahora |
 | dos paneles en tableta vertical y antetítulos en naranja | se quedan como están |

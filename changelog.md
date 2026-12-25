@@ -57,7 +57,10 @@
 - añadir `QuickListEditingTest.kt` para los marcados y altas en cadena, el borrado con deshacer, las teclas del menú y el formulario en horizontal.
 - añadir un tema claro con la paleta de la marca; la aplicación, el arranque y el widget siguen el tema del teléfono, y las imágenes compartidas salen iguales en los dos.
 - añadir una barra inferior con `Menú`, `Listas` y `Compras`, que pasa a ser un carril lateral en ventanas de 600 dp o más (`MainNavigation.kt`).
-- añadir `MarkedOrderTest.kt`, `SystemThemeTest.kt` y `MainNavigationTest.kt` para la espera al marcar, el tema del sistema y los cambios de sección.
+- añadir `MarkedOrderTest.kt`, `SystemThemeTest.kt` y `MainNavigationTest.kt` para el orden al marcar, el tema del sistema y los cambios de sección.
+- añadir la pantalla `Ajustes`, que se abre desde un engranaje en la cabecera del menú, para elegir el tema: `Igual que el teléfono`, `Claro` u `Oscuro`; el widget sigue siempre el tema del teléfono.
+- guardar el tema elegido en `app_settings.json` y aplicarlo también al arranque y tras restaurar una copia de seguridad.
+- añadir `AppSettingsTest.kt` y `ThemeSettingsTest.kt` para el guardado, la aplicación y el recuerdo del tema elegido.
 - volver al menú con el gesto de atrás desde `Listas` o `Compras`, y subir al principio al tocar la sección en la que ya se está.
 
 #### CAMBIOS
@@ -121,9 +124,12 @@
 - abreviar el rango de la semana cuando no cambia de mes, contar los platos planificados y nombrar el producto eliminado en el aviso.
 - mostrar el indicador de carga solo cuando la espera supera los 300 ms, para evitar parpadeos.
 - actualizar `agents.md`, `.docs/info-project/` y `.docs/agent-docs/ui-ux-audit.md` con los nuevos flujos y el resultado de la revisión visual.
-- esperar 800 ms antes de recolocar los productos marcados y deslizarlos a su sitio, para no marcar otro por error; la espera se reinicia con cada toque.
+- deslizar los productos marcados a su sitio en cuanto se tocan, sin espera.
 - separar en `values/colors.xml` y `values-night/colors.xml` los colores de relleno de los de texto, que antes compartían nombre.
 - actualizar `agents.md`, `.docs/info-project/`, `.docs/agent-docs/ui-ux-audit.md` y la especificación de `.docs/new-features/` con el tema claro, la navegación y el reordenado, con una captura comparativa de los temas.
+- quitar el borde a los botones de compartir y `⋮` del detalle de una lista, que ceden ese espacio a `Añadir`.
+- reducir el espacio sobre el título de la cabecera del menú.
+- actualizar `agents.md`, `.docs/info-project/`, `.docs/agent-docs/ui-ux-audit.md` y la especificación de `.docs/new-features/` con la pantalla `Ajustes` y el marcado sin espera.
 
 #### CORREGIDO
 - corrige la prueba instrumentada de contexto para comparar el `applicationId` real `app.ourmeat` y homogeneizar sus finales de línea.
@@ -209,7 +215,10 @@
 - add `QuickListEditingTest.kt` for marks and additions in a row, deletion with undo, the menu keys and the form in landscape.
 - add a light theme with the brand palette; the app, the launch screen and the widget follow the phone theme, and shared images look the same in both.
 - add a bottom bar with `Menú`, `Listas` and `Compras`, which becomes a side rail in windows of 600 dp or more (`MainNavigation.kt`).
-- add `MarkedOrderTest.kt`, `SystemThemeTest.kt` and `MainNavigationTest.kt` for the wait after marking, the system theme and the section changes.
+- add `MarkedOrderTest.kt`, `SystemThemeTest.kt` and `MainNavigationTest.kt` for the order after marking, the system theme and the section changes.
+- add the `Ajustes` screen, opened from a gear in the menu header, to pick the theme: `Igual que el teléfono`, `Claro` or `Oscuro`; the widget always follows the phone theme.
+- store the chosen theme in `app_settings.json` and apply it to the launch screen and after restoring a backup too.
+- add `AppSettingsTest.kt` and `ThemeSettingsTest.kt` for saving, applying and remembering the chosen theme.
 - go back to the menu with the back gesture from `Listas` or `Compras`, and scroll to the top when tapping the section already open.
 
 #### CHANGED
@@ -273,9 +282,12 @@
 - shorten the week range when the month does not change, count planned dishes and name the deleted product in the message.
 - show the loading indicator only when the wait exceeds 300 ms, to avoid flicker.
 - update `agents.md`, `.docs/info-project/` and `.docs/agent-docs/ui-ux-audit.md` with the new flows and the results of the visual review.
-- wait 800 ms before moving marked products and slide them into place, so another one is not marked by mistake; each tap restarts the wait.
+- slide marked products into place as soon as they are tapped, with no wait.
 - split fill colors from text colors, which used to share names, in `values/colors.xml` and `values-night/colors.xml`.
 - update `agents.md`, `.docs/info-project/`, `.docs/agent-docs/ui-ux-audit.md` and the `.docs/new-features/` specification with the light theme, the navigation and the reordering, with a screenshot comparing the themes.
+- remove the outline of the share and `⋮` buttons of the list detail, which leave that room to `Añadir`.
+- reduce the space above the title of the menu header.
+- update `agents.md`, `.docs/info-project/`, `.docs/agent-docs/ui-ux-audit.md` and the `.docs/new-features/` specification with the `Ajustes` screen and marking with no wait.
 
 #### FIXED
 - fix the instrumented context test to compare the real `app.ourmeat` `applicationId` and normalize its line endings.

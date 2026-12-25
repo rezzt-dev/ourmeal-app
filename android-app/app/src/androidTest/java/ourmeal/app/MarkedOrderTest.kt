@@ -2,7 +2,6 @@ package ourmeal.app
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
-import android.os.SystemClock
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
@@ -28,7 +27,7 @@ import ourmeal.app.model.ListItem
 import ourmeal.app.model.RouteChange
 import ourmeal.app.model.UserList
 
-/** Marked products stay in their row for a moment and then move together. */
+/** Marked products move to their place at once, without losing the mark, the route or the focus. */
 @RunWith(AndroidJUnit4::class)
 class MarkedOrderTest {
   @get:Rule
@@ -44,52 +43,48 @@ class MarkedOrderTest {
   fun closeOpenedScreens() = Ui.finishResumedActivities()
 
   @Test
-  fun quickMarksKeepTheRowsStillAndThenMoveThemTogether() {
+  fun aMarkedProductMovesInTheSameTap() {
+    launchDetail("Pan", "Leche", "Huevos") { scenario ->
+      scenario.onActivity {
+        it.mark(0)
+        assertEquals(listOf(2L, 3L, 1L), it.ids())
+      }
+      eventually(scenario) { it.names() == listOf("Leche", "Huevos", "Pan") && it.box(2).isChecked }
+    }
+  }
+
+  @Test
+  fun quickMarksAreAllMovedAndSaved() {
     launchDetail("Pan", "Leche", "Huevos", "Arroz", "Fruta") { scenario ->
       scenario.onActivity { screen ->
-        repeat(3) { screen.mark(it) }
-        assertEquals(listOf("Pan", "Leche", "Huevos", "Arroz", "Fruta"), screen.names())
-        assertTrue((0..2).all { screen.box(it).isChecked })
+        (0..2).map { screen.box(it) }.forEach { it.performClick() }
+        assertEquals(listOf(4L, 5L, 1L, 2L, 3L), screen.ids())
       }
-      SystemClock.sleep(300)
-      scenario.onActivity { assertEquals(listOf("Pan", "Leche", "Huevos", "Arroz", "Fruta"), it.names()) }
       eventually(scenario) { it.names() == listOf("Arroz", "Fruta", "Pan", "Leche", "Huevos") }
       waitFor { stored().getCompletedCount() == 3 }
     }
   }
 
   @Test
-  fun eachMarkStartsTheWaitAgain() {
-    launchDetail("Pan", "Leche", "Huevos") { scenario ->
-      scenario.onActivity { it.mark(0) }
-      SystemClock.sleep(500)
-      scenario.onActivity { it.mark(1) }
-      SystemClock.sleep(500)
-      // One second after the first mark, only half after the last one.
-      scenario.onActivity { assertEquals(listOf("Pan", "Leche", "Huevos"), it.names()) }
-      eventually(scenario) { it.names() == listOf("Huevos", "Pan", "Leche") }
-    }
-  }
-
-  @Test
-  fun aProductPutBackAlsoWaits() {
+  fun aProductPutBackAlsoMovesInTheSameTap() {
     launchDetail("Pan", "Leche") { scenario ->
       scenario.onActivity { it.mark(0) }
       eventually(scenario) { it.names() == listOf("Leche", "Pan") }
       scenario.onActivity {
         it.mark(1)
-        assertEquals(listOf("Leche", "Pan"), it.names())
+        assertEquals(listOf(1L, 2L), it.ids())
       }
       eventually(scenario) { it.names() == listOf("Pan", "Leche") }
     }
   }
 
   @Test
-  fun deletingAnotherProductSettlesTheOrderAtOnce() {
+  fun deletingAnotherProductKeepsTheOrder() {
     launchDetail("Pan", "Leche", "Huevos") { scenario ->
       scenario.onActivity {
+        val other = it.row(1)
         it.mark(0)
-        it.row(1).findViewById<View>(R.id.btnItemActions).performClick()
+        other.findViewById<View>(R.id.btnItemActions).performClick()
       }
       clickEntry(context.getString(R.string.delete))
       eventually(scenario) { it.names() == listOf("Huevos", "Pan") }
@@ -98,7 +93,7 @@ class MarkedOrderTest {
   }
 
   @Test
-  fun closingBeforeTheMoveKeepsTheMarkTheRouteAndTheTrip() {
+  fun closingAtOnceKeepsTheMarkTheRouteAndTheTrip() {
     launchDetail("Pan", "Leche") { scenario ->
       scenario.onActivity {
         it.mark(0)
@@ -114,9 +109,11 @@ class MarkedOrderTest {
   fun nothingMovesWithoutTheRoute() {
     routes.update { RouteChange(it.copy(keepListOrder = true)) }
     launchDetail("Pan", "Leche") { scenario ->
-      scenario.onActivity { it.mark(0) }
-      SystemClock.sleep(1300)
-      scenario.onActivity { assertEquals(listOf("Pan", "Leche"), it.names()) }
+      scenario.onActivity {
+        it.mark(0)
+        assertEquals(listOf(1L, 2L), it.ids())
+      }
+      eventually(scenario) { it.names() == listOf("Pan", "Leche") && it.box(0).isChecked }
     }
   }
 
@@ -166,6 +163,10 @@ class MarkedOrderTest {
   private fun ListDetailActivity.mark(position: Int) {
     box(position).performClick()
   }
+
+  /** Product ids in adapter order, which changes before the rows are laid out again. */
+  private fun ListDetailActivity.ids(): List<Long> =
+    recycler().adapter!!.let { adapter -> (0 until adapter.itemCount).map(adapter::getItemId) }
 
   /** Names in adapter order; empty until every row has been laid out. */
   private fun ListDetailActivity.names(): List<String> = (0 until recycler().adapter!!.itemCount).map {

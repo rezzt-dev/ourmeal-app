@@ -33,6 +33,17 @@
   <string name="week_next">Semana siguiente</string>
   <string name="open_calendar">Elegir fecha en el calendario</string>
 
+  <!-- Ajustes -->
+  <string name="settings_title">Ajustes</string>
+  <string name="settings_theme_title">Tema</string>
+  <string name="settings_theme_system">Igual que el teléfono</string>
+  <string name="settings_theme_light">Claro</string>
+  <string name="settings_theme_dark">Oscuro</string>
+  <string name="settings_theme_hint">El widget de la pantalla de inicio sigue siempre el tema del teléfono.</string>
+  <string name="settings_error_title">No pudimos abrir tus ajustes.</string>
+  <string name="settings_error_body">Tus listas y tu menú siguen guardados. Vuelve a intentarlo.</string>
+  <string name="settings_save_error">No se pudo guardar el tema.</string>
+
   <!-- Historial de platos -->
   <string name="history_use_suggestion">Usar %1$s</string>
   <string name="history_hide_action">Dejar de sugerir</string>

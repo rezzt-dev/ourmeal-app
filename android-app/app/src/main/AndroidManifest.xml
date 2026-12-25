@@ -52,6 +52,10 @@
       android:name="ourmeal.app.PurchaseHistoryActivity"
       android:exported="false" />
     <activity
+      android:name="ourmeal.app.SettingsActivity"
+      android:exported="false"
+      android:launchMode="singleTop" />
+    <activity
       android:name="ourmeal.app.ListActivity"
       android:exported="false"
       android:windowSoftInputMode="adjustResize" />

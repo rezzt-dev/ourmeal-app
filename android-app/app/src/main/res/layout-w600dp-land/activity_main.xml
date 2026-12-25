@@ -41,11 +41,22 @@
 
           <TextView
             style="@style/TextAppearance.Ourmeal.Wordmark"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:text="@string/home_wordmark" />
 
+          <!-- The negative margin lines the icon up with the gutter, not its touch target. -->
+          <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSettings"
+            style="@style/Widget.Ourmeal.Button.More"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="-12dp"
+            android:contentDescription="@string/settings_title"
+            app:icon="@drawable/ic_settings"
+            app:iconTint="@color/brand_text" />
         </LinearLayout>
 
         <TextView
@@ -53,7 +64,6 @@
           style="@style/TextAppearance.Ourmeal.Headline"
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
-          android:layout_marginTop="@dimen/space_s"
           android:accessibilityHeading="true" />
 
         <include
