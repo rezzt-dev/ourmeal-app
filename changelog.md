@@ -71,6 +71,7 @@
 - volver al menú con el gesto de atrás desde `Listas` o `Compras`, y subir al principio al tocar la sección en la que ya se está.
 
 #### CAMBIOS
+- actualizar `readme.md` con la descarga de la versión 1.0, los pasos de instalación y el enlace a la release `v1.0.0`.
 - exigir español de españa y conservar `ñ` y `Ñ`, incluso en formatos que pidan escribir sin acentos
 
 - completar las guías de gestión y el contexto específico del proyecto; conservar las reglas técnicas y verificar las rutas
@@ -238,6 +239,7 @@
 - go back to the menu with the back gesture from `Listas` or `Compras`, and scroll to the top when tapping the section already open.
 
 #### CHANGED
+- update `readme.md` with the version 1.0 download, the installation steps and the link to the `v1.0.0` release.
 - require spanish from spain and preserve `ñ` and `Ñ`, including formats that omit vowel accents
 
 - complete repository management guides and project-specific context; preserve technical rules and verify paths

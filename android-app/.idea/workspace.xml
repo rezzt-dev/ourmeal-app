@@ -4,43 +4,7 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="17f14941-ae40-4419-95b1-b42d1224699e" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/../.docs/agent-docs/ui-ux-audit.md" beforeDir="false" afterPath="$PROJECT_DIR$/../.docs/agent-docs/ui-ux-audit.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.docs/info-project/informacion-ayuda.md" beforeDir="false" afterPath="$PROJECT_DIR$/../.docs/info-project/informacion-ayuda.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.docs/info-project/informacion-tecnica.md" beforeDir="false" afterPath="$PROJECT_DIR$/../.docs/info-project/informacion-tecnica.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../AGENTS.md" beforeDir="false" afterPath="$PROJECT_DIR$/../AGENTS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../agents.md" beforeDir="false" afterPath="$PROJECT_DIR$/../agents.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/androidTest/java/ourmeal/app/AppDataSandbox.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/androidTest/java/ourmeal/app/AppDataSandbox.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/androidTest/java/ourmeal/app/ThemeSettingsTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/androidTest/java/ourmeal/app/ThemeSettingsTest.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/ListActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/ListActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/ListDetailActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/ListDetailActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/ListImage.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/ListImage.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/MainActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/MainActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/MainNavigation.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/MainNavigation.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/MealSuggestions.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/MealSuggestions.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/MenuShoppingActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/MenuShoppingActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/OurmealDialogs.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/OurmealDialogs.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/PriceForm.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/PriceForm.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/PurchaseHistoryActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/PurchaseHistoryActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/ScreenInsets.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/ScreenInsets.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/SettingsActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/SettingsActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/Sharing.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/Sharing.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/TodayMenuWidget.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/TodayMenuWidget.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/model/AppSettings.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/model/AppSettings.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/model/ItemPrice.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/model/ItemPrice.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/model/PurchaseHistory.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/ourmeal/app/model/PurchaseHistory.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/activity_settings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/activity_settings.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/widget_today_menu_compact.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/widget_today_menu_compact.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/widget_today_menu_wide.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/widget_today_menu_wide.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/values-night/colors.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/values-night/colors.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/values/colors.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/values/colors.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/values/dimens.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/values/dimens.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/values/strings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/values/strings.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/values/themes.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/values/themes.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/test/java/ourmeal/app/AppSettingsTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/test/java/ourmeal/app/AppSettingsTest.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../changelog.md" beforeDir="false" afterPath="$PROJECT_DIR$/../changelog.md" afterDir="false" />
-    </list>
+    <list default="true" id="17f14941-ae40-4419-95b1-b42d1224699e" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />

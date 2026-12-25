@@ -6,7 +6,7 @@
 
 **el menú de la semana y la lista de la compra, juntos en tu teléfono.**
 
-![android 14 o superior](https://img.shields.io/badge/android-14_o_superior-FA9154?style=flat-square&logo=android&logoColor=white&labelColor=20221D) ![kotlin 1.9.0](https://img.shields.io/badge/kotlin-1.9.0-FA9154?style=flat-square&logo=kotlin&logoColor=white&labelColor=20221D) ![funciona sin conexión](https://img.shields.io/badge/conexión-no_necesaria-9AAD8C?style=flat-square&labelColor=20221D) [![licencia no comercial](https://img.shields.io/badge/licencia-no_comercial-9AAD8C?style=flat-square&labelColor=20221D)](license.md)
+[![versión 1.0](https://img.shields.io/badge/versión-1.0-FA9154?style=flat-square&labelColor=20221D)](https://github.com/rezzt-dev/ourmeal-app/releases/tag/v1.0.0) ![android 14 o superior](https://img.shields.io/badge/android-14_o_superior-FA9154?style=flat-square&logo=android&logoColor=white&labelColor=20221D) ![kotlin 1.9.0](https://img.shields.io/badge/kotlin-1.9.0-FA9154?style=flat-square&logo=kotlin&logoColor=white&labelColor=20221D) ![funciona sin conexión](https://img.shields.io/badge/conexión-no_necesaria-9AAD8C?style=flat-square&labelColor=20221D) [![licencia no comercial](https://img.shields.io/badge/licencia-no_comercial-9AAD8C?style=flat-square&labelColor=20221D)](license.md)
 
 [qué hace](#que-puedes-hacer) · [cómo funciona](#como-funciona) · [privacidad](#tus-datos-son-tuyos) · [instalación](#instalacion) · [preguntas](#preguntas-frecuentes) · [información técnica](#informacion-tecnica)
 
@@ -86,8 +86,11 @@ la [guía de uso](.docs/info-project/informacion-ayuda.md) explica cada función
 
 necesitas un teléfono con **android 14 o superior**.
 
-> [!IMPORTANT]
-> todavía no hay una versión descargable en este repositorio. por ahora, para probar ourmeal hay que [compilarla desde el código](#compilar-el-proyecto). cuando haya versiones publicadas, aparecerán en [releases](https://github.com/rezzt-dev/ourmeal-app/releases).
+1. descarga [`ourmeal-release-1.0.apk`](https://github.com/rezzt-dev/ourmeal-app/releases/download/v1.0.0/ourmeal-release-1.0.apk) desde el teléfono. ocupa 12,2 mb.
+2. ábrelo y, si android lo pide, permite instalar aplicaciones desde tu navegador o gestor de archivos.
+3. confirma la instalación. si tienes una beta, instala la 1.0 encima, sin desinstalarla, para conservar tus datos.
+
+las novedades y la suma sha-256 del archivo están en la [release `v1.0.0`](https://github.com/rezzt-dev/ourmeal-app/releases/tag/v1.0.0). si prefieres generar tu propio apk, puedes [compilar el proyecto](#compilar-el-proyecto).
 
 ## PREGUNTAS FRECUENTES
 
