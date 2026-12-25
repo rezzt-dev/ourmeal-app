@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn off screen into the image of a shared list; it is never shown in the app, so its own
+     background is what the image shows. The torn paper background is set in ListImage.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:background="@color/canvas"
+  android:clipChildren="false"
+  android:orientation="vertical"
+  android:padding="24dp"
+  tools:ignore="Overdraw">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <View
+      android:layout_width="10dp"
+      android:layout_height="10dp"
+      android:background="@drawable/bg_dot" />
+
+    <TextView
+      style="@style/TextAppearance.Ourmeal.Wordmark"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      android:layout_weight="1"
+      android:text="@string/home_wordmark"
+      android:textSize="@dimen/type_title_small" />
+
+    <TextView
+      style="@style/TextAppearance.Ourmeal.Meta"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="@string/share_list_card_label" />
+  </LinearLayout>
+
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:clipChildren="false">
+
+    <LinearLayout
+      android:id="@+id/layoutSharePaper"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="12dp"
+      android:clipChildren="false"
+      android:orientation="vertical"
+      android:paddingHorizontal="24dp"
+      android:paddingTop="32dp"
+      android:paddingBottom="32dp">
+
+      <TextView
+        android:id="@+id/tvShareListName"
+        style="@style/TextAppearance.Ourmeal.Headline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:lineHeight="36sp"
+        android:textColor="@color/dark_ink" />
+
+      <TextView
+        android:id="@+id/tvShareListSummary"
+        style="@style/TextAppearance.Ourmeal.Meta.Strong"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/cream_muted" />
+
+      <LinearLayout
+        android:id="@+id/layoutShareRows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:clipChildren="false"
+        android:orientation="vertical" />
+
+      <TextView
+        android:id="@+id/tvShareListTotal"
+        style="@style/TextAppearance.Ourmeal.Price"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="end"
+        android:textColor="@color/dark_ink" />
+    </LinearLayout>
+
+    <!-- Strip of tape that holds the paper. -->
+    <View
+      android:layout_width="96dp"
+      android:layout_height="26dp"
+      android:layout_gravity="top|center_horizontal"
+      android:background="@color/sage_deep"
+      android:rotation="-2" />
+  </FrameLayout>
+</LinearLayout>

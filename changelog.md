@@ -48,6 +48,8 @@
 - repetir una compra anterior como lista nueva con todo pendiente con un solo toque y deshacer, y borrar compras del historial con confirmacion y deshacer.
 - añadir el widget `Menú de hoy` con la comida y la cena del dia en dos tamaños, que abre el menu en hoy y se actualiza al guardar, al abrir la aplicacion y tras la medianoche sin permisos.
 - añadir `ItemPriceTest.kt`, `PurchaseHistoryTest.kt` y `TodayMenuTest.kt`, y `ItemPriceFlowTest.kt`, `PurchaseHistoryFlowTest.kt` y `TodayMenuWidgetTest.kt` para los flujos completos.
+- compartir una lista de la compra como imagen, con aspecto de nota de papel, la marca, la tipografía y la paleta de la aplicación, y algunos productos torcidos que se eligen al azar en cada imagen; si la lista tiene precios, se elige si incluirlos.
+- añadir `ListShareTest.kt` y `ListImageTest.kt` para las inclinaciones aleatorias y la imagen de la lista.
 
 #### CAMBIOS
 - exigir español de españa y conservar `ñ` y `Ñ`, incluso en formatos que pidan escribir sin acentos
@@ -98,6 +100,7 @@
 - colocar el botón de compartir junto a `Preparar la compra` y ampliar el texto de ayuda para explicar también por qué compartir está deshabilitado con la semana vacía.
 - declarar en `AndroidManifest.xml` un `FileProvider` no exportado limitado a `cache/shared/` y documentar las funciones nuevas en `agents.md` y `.docs/info-project/`.
 - unificar la lectura segura y la escritura atomica de los ficheros json nuevos en `JsonDocument.kt` y permitir en `prepareForm` formularios que se envian vacios para quitar un valor.
+- el botón de compartir de una lista abre siempre un menú para elegir entre texto e imagen, también cuando la lista no tiene precios.
 
 #### CORREGIDO
 - corrige la prueba instrumentada de contexto para comparar el `applicationId` real `app.ourmeat` y homogeneizar sus finales de línea.
@@ -163,6 +166,8 @@
 - repeat a past trip as a new pending list with one tap and undo, and remove trips from the history with confirmation and undo.
 - add the `Menú de hoy` widget with today's lunch and dinner in two sizes, which opens the menu on today and refreshes on save, on app open and after midnight without permissions.
 - add `ItemPriceTest.kt`, `PurchaseHistoryTest.kt` and `TodayMenuTest.kt`, plus `ItemPriceFlowTest.kt`, `PurchaseHistoryFlowTest.kt` and `TodayMenuWidgetTest.kt` for the full flows.
+- share a shopping list as an image that looks like a paper note, with the app's brand, type and palette, and some crooked products picked at random for each image; when the list has prices, the user chooses whether to include them.
+- add `ListShareTest.kt` and `ListImageTest.kt` for the random tilts and the list image.
 
 #### CHANGED
 - require spanish from spain and preserve `ñ` and `Ñ`, including formats that omit vowel accents
@@ -213,6 +218,7 @@
 - place the share button next to `Preparar la compra` and extend the hint text to also explain why sharing is disabled for an empty week.
 - declare in `AndroidManifest.xml` a non-exported `FileProvider` limited to `cache/shared/` and document the new features in `agents.md` and `.docs/info-project/`.
 - unify the safe read and atomic write of the new json files in `JsonDocument.kt` and let `prepareForm` submit blank forms to remove an optional value.
+- a list's share button now always opens a menu to choose between text and image, even when the list has no prices.
 
 #### FIXED
 - fix the instrumented context test to compare the real `app.ourmeat` `applicationId` and normalize its line endings.

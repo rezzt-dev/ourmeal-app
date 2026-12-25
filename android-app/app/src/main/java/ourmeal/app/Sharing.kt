@@ -13,6 +13,8 @@ import android.view.View
 import androidx.core.content.FileProvider
 import app.ourmeat.databinding.ItemMenuShareDayBinding
 import app.ourmeat.databinding.ViewMenuShareCardBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import ourmeal.app.model.SharedDay
 import java.io.File
 import java.io.IOException
@@ -61,6 +63,31 @@ internal fun Context.cacheSharedImage(bitmap: Bitmap, fileName: String): Uri {
     if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) throw IOException("Could not encode the image")
   }
   return FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+}
+
+/**
+ * Draws an image with [render] on the calling thread, which must be the main one, and writes it
+ * off it as [fileName]. Null when there is no memory or space for it.
+ */
+internal suspend fun Context.prepareSharedImage(fileName: String, render: () -> Bitmap): Uri? {
+  val image = try {
+    render()
+  } catch (_: OutOfMemoryError) {
+    return null
+  } catch (_: IllegalArgumentException) {
+    return null
+  }
+  return withContext(Dispatchers.IO) {
+    try {
+      cacheSharedImage(image, fileName)
+    } catch (_: IOException) {
+      null
+    } catch (_: IllegalArgumentException) {
+      null
+    } finally {
+      image.recycle()
+    }
+  }
 }
 
 /**

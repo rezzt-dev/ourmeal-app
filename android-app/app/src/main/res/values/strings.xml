@@ -332,8 +332,15 @@
   </plurals>
   <string name="price_estimate_description_all">Total estimado de la lista: %1$s.</string>
   <string name="price_share_line">%1$s · %2$s</string>
-  <string name="share_list_plain">Compartir sin precios</string>
-  <string name="share_list_with_prices">Compartir con precios</string>
+  <string name="share_list_as_text">Como texto</string>
+  <string name="share_list_as_image">Como imagen</string>
+  <string name="share_list_text_plain">Texto sin precios</string>
+  <string name="share_list_text_with_prices">Texto con precios</string>
+  <string name="share_list_image_plain">Imagen sin precios</string>
+  <string name="share_list_image_with_prices">Imagen con precios</string>
+  <string name="share_list_card_label">Lista de la compra</string>
+  <string name="share_list_preparing">Preparando la imagen de la lista…</string>
+  <string name="share_list_image_error">No se pudo preparar la imagen de la lista. Prueba a compartirla como texto.</string>
   <plurals name="price_estimate_unpriced">
     <item quantity="one">Total estimado: %1$s · %2$d sin precio</item>
     <item quantity="other">Total estimado: %1$s · %2$d sin precio</item>

@@ -35,6 +35,7 @@ import ourmeal.app.model.PriceInput
 import ourmeal.app.model.PurchasedItem
 import ourmeal.app.model.RouteChange
 import ourmeal.app.model.RouteStop
+import ourmeal.app.model.SharedListRow
 import ourmeal.app.model.ShoppingRoute
 import ourmeal.app.model.UserList
 import ourmeal.app.model.allPending
@@ -68,6 +69,7 @@ class ListDetailActivity : AppCompatActivity() {
   private var loadJob: Job? = null
   private lateinit var creationForm: CreationFormState
   private var isSaving = false
+  private var isSharingImage = false
   private var pendingUndo: (() -> Unit)? = null
   /** A result from the menu is announced once, not again after recreation. */
   private var showMenuResult = false
@@ -241,7 +243,7 @@ class ListDetailActivity : AppCompatActivity() {
     binding.progressCompletion.setProgressWithMotion(percentage)
     binding.progressCompletion.contentDescription =
       "${getString(R.string.progress_completion)}: $percentage%"
-    binding.btnShare.isEnabled = total > 0 && !isSaving
+    updateShareButton()
     renderEstimate(list)
     renderItemsState(total == 0)
     renderRoute(list)
@@ -502,45 +504,67 @@ class ListDetailActivity : AppCompatActivity() {
     }
   }
 
-  /** Prices are only shared when the user chooses so; a list without any shares at once. */
+  /** As text or as an image; prices are only shared when the user chooses so. */
   private fun showShareOptions(anchor: View) {
     val list = currentList ?: return
-    if (list.items.isEmpty() || isSaving) return
-    if (!list.items.estimate(rememberedPrices.orEmpty()).hasPrices) return shareList(withPrices = false)
+    if (list.items.isEmpty() || isSaving || isSharingImage) return
+    val hasPrices = list.items.estimate(rememberedPrices.orEmpty()).hasPrices
     PopupMenu(this, anchor).apply {
-      menu.add(Menu.NONE, SHARE_PLAIN, Menu.NONE, R.string.share_list_plain)
-      menu.add(Menu.NONE, SHARE_WITH_PRICES, Menu.NONE, R.string.share_list_with_prices)
+      fun add(id: Int, title: Int) = menu.add(Menu.NONE, id, Menu.NONE, title)
+      if (hasPrices) {
+        add(SHARE_TEXT, R.string.share_list_text_plain)
+        add(SHARE_TEXT_PRICES, R.string.share_list_text_with_prices)
+        add(SHARE_IMAGE, R.string.share_list_image_plain)
+        add(SHARE_IMAGE_PRICES, R.string.share_list_image_with_prices)
+      } else {
+        add(SHARE_TEXT, R.string.share_list_as_text)
+        add(SHARE_IMAGE, R.string.share_list_as_image)
+      }
       setOnMenuItemClickListener { item ->
-        shareList(withPrices = item.itemId == SHARE_WITH_PRICES)
+        when (item.itemId) {
+          SHARE_TEXT -> shareList(withPrices = false)
+          SHARE_TEXT_PRICES -> shareList(withPrices = true)
+          SHARE_IMAGE -> shareListAsImage(withPrices = false)
+          SHARE_IMAGE_PRICES -> shareListAsImage(withPrices = true)
+        }
         true
       }
       show()
     }
   }
 
+  private fun shareSummary(list: UserList): String =
+    resources.getQuantityString(
+      R.plurals.share_summary,
+      list.getTotalCount(),
+      list.getCompletedCount(),
+      list.getTotalCount()
+    )
+
+  /** The products as shared, in the order shown, route included. */
+  private fun sharedRows(list: UserList, withPrices: Boolean): List<SharedListRow> {
+    val remembered = rememberedPrices.orEmpty()
+    return displayedItems(list).map { item ->
+      SharedListRow(
+        name = if (item.units > 1) getString(R.string.item_with_quantity, item.name, item.units) else item.name,
+        price = item.shownPrice(remembered)?.takeIf { withPrices }?.let { formatPrice(it.totalCents) },
+        isBought = item.isCompleted
+      )
+    }
+  }
+
   private fun shareList(withPrices: Boolean) {
     val list = currentList ?: return
     if (list.items.isEmpty()) return
-    val remembered = rememberedPrices.orEmpty()
     val text = buildString {
       appendLine(list.name)
       appendLine(getString(R.string.share_header))
-      appendLine(
-        resources.getQuantityString(
-          R.plurals.share_summary,
-          list.getTotalCount(),
-          list.getCompletedCount(),
-          list.getTotalCount()
-        )
-      )
-      if (withPrices) appendLine(estimateText(list.items.estimate(remembered)))
+      appendLine(shareSummary(list))
+      if (withPrices) appendLine(estimateText(list.items.estimate(rememberedPrices.orEmpty())))
       appendLine()
-      // Whoever receives the list gets it in the order shown, route included.
-      displayedItems(list).forEach { item ->
-        val price = item.shownPrice(remembered)?.takeIf { withPrices }?.let { formatPrice(it.totalCents) }
-        val named = if (item.units > 1) getString(R.string.item_with_quantity, item.name, item.units) else item.name
-        val name = if (price == null) named else getString(R.string.price_share_line, named, price)
-        appendLine("${if (item.isCompleted) "[x]" else "[ ]"} $name")
+      sharedRows(list, withPrices).forEach { row ->
+        val name = if (row.price == null) row.name else getString(R.string.price_share_line, row.name, row.price)
+        appendLine("${if (row.isBought) "[x]" else "[ ]"} $name")
       }
     }
     if (!startShareChooser(textShareIntent(list.name, text), getString(R.string.share_chooser))) {
@@ -548,11 +572,46 @@ class ListDetailActivity : AppCompatActivity() {
     }
   }
 
+  /** The share button stays disabled meanwhile so the image is not prepared twice. */
+  private fun shareListAsImage(withPrices: Boolean) {
+    val list = currentList ?: return
+    if (list.items.isEmpty() || isSharingImage) return
+    val name = list.name
+    setSharingImage(true)
+    lifecycleScope.launch {
+      val uri = prepareSharedImage(LIST_IMAGE_FILE) {
+        renderListCard(
+          title = name,
+          summary = shareSummary(list),
+          rows = sharedRows(list, withPrices),
+          total = if (withPrices) estimateText(list.items.estimate(rememberedPrices.orEmpty())) else null
+        )
+      }
+      setSharingImage(false)
+      if (uri == null) {
+        showMessage(getString(R.string.share_list_image_error))
+      } else if (!startShareChooser(imageShareIntent(uri, name), getString(R.string.share_chooser))) {
+        showMessage(getString(R.string.share_error))
+      }
+    }
+  }
+
+  private fun setSharingImage(sharing: Boolean) {
+    isSharingImage = sharing
+    binding.btnShare.contentDescription =
+      getString(if (sharing) R.string.share_list_preparing else R.string.share_list)
+    updateShareButton()
+  }
+
+  private fun updateShareButton() {
+    binding.btnShare.isEnabled = !isSaving && !isSharingImage && currentList?.items?.isNotEmpty() == true
+  }
+
   private fun setSaving(saving: Boolean) {
     isSaving = saving
     adapter.setInteractionsEnabled(!saving)
     binding.btnAddItem.isEnabled = !saving
-    binding.btnShare.isEnabled = !saving && (currentList?.items?.isNotEmpty() == true)
+    updateShareButton()
     binding.btnListActions.isEnabled = !saving
     if (!saving) {
       pendingUndo?.let { undo ->
@@ -1132,7 +1191,10 @@ class ListDetailActivity : AppCompatActivity() {
     private const val ACTION_UNCHECK_ALL = 2
     private const val ACTION_REMOVE_BOUGHT = 3
     private const val ACTION_DUPLICATE = 4
-    private const val SHARE_PLAIN = 1
-    private const val SHARE_WITH_PRICES = 2
+    private const val SHARE_TEXT = 1
+    private const val SHARE_TEXT_PRICES = 2
+    private const val SHARE_IMAGE = 3
+    private const val SHARE_IMAGE_PRICES = 4
+    private const val LIST_IMAGE_FILE = "lista-de-la-compra.png"
   }
 }

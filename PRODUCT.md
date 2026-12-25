@@ -6,7 +6,7 @@ product
 
 ## USUARIOS Y PROPOSITO
 
-familias, parejas y personas que organizan comidas, cenas y listas de la compra. la aplicación android permite planificar por semanas y conservar los cambios automáticamente, con listas editables que se pueden compartir como texto.
+familias, parejas y personas que organizan comidas, cenas y listas de la compra. la aplicación android permite planificar por semanas y conservar los cambios automáticamente, con listas editables que se pueden compartir como texto o como imagen.
 
 ## PERSONALIDAD
 

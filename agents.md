@@ -146,10 +146,10 @@ what the app does, according to the current code:
 - create and delete shopping lists, with undo.
 - add, check and delete products in each list, with duplicate detection (ignoring case and accents) and undo.
 - learn the shopping route from the order in which products are checked and sort pending items by it, with a switch back to list order and an option to forget what was learned, with undo.
-- share a list as text, in the order shown, to print, save or send it.
+- share a list as text, in the order shown, to print, save or send it, or as a paper-note image with the app's identity and some products tilted at random (`FileProvider` over `cacheDir/shared/`).
 - share the visible week's menu as text or as an image (`FileProvider` over `cacheDir/shared/`), copy a day or the previous week, and clear a day or the week, with undo.
 - rename lists and products with a long press, and uncheck all, remove bought products or duplicate a list, with undo; bulk changes never teach the shopping route.
-- write an optional price per product in euro cents, remember the last price of each product for later lists and show the list's estimated total with how many products have no price; prices are only shared when the user picks `Compartir con precios`.
+- write an optional price per product in euro cents, remember the last price of each product for later lists and show the list's estimated total with how many products have no price; prices are only shared, as text or in the image, when the user picks an option `con precios`.
 - keep every trip to the shop in `Mis compras` (opened from `Mis listas`), with its date, list, products, duration and noted spend, even after the list is deleted, and repeat any trip as a new pending list with one tap and undo.
 - show today's lunch and dinner in the `Menú de hoy` home screen widget, which opens the menu on today; it needs no permission and sends no notification.
 
@@ -207,7 +207,8 @@ ourmeal-app/
 │           │   │   ├── PriceForm.kt            # price form of a product: parsing, errors, remove
 │           │   │   ├── TodayMenuWidget.kt      # home screen widget with today's menu, midnight refresh
 │           │   │   ├── OurmealDialogs.kt       # name forms (create, rename, duplicate): keyboard, validation, single submit
-│           │   │   ├── Sharing.kt              # share intents and the off-screen menu image
+│           │   │   ├── Sharing.kt              # share intents, cached images and the off-screen menu image
+│           │   │   ├── ListImage.kt            # off-screen paper-note image of a shopping list
 │           │   │   ├── ScreenUi.kt             # loading, empty and error panels
 │           │   │   ├── UiFeedback.kt           # themed snackbars
 │           │   │   ├── UiMotion.kt             # short transitions honouring system animation settings
@@ -229,6 +230,7 @@ ourmeal-app/
 │           │   │       ├── DishHistory.kt, SuggestionSettings.kt    # suggestions and repeat warning
 │           │   │       ├── MenuDish.kt, DishMemory.kt, ShoppingDraft.kt, ShoppingMerge.kt  # shopping from the menu
 │           │   │       ├── MenuEditing.kt, MenuShare.kt             # copy/clear the menu and its shared text
+│           │   │       ├── ListShare.kt                             # rows of the list image and their random tilts
 │           │   │       ├── ListReuse.kt                             # rename, bulk uncheck, remove bought, undo
 │           │   │       ├── ItemPrice.kt, PurchaseHistory.kt         # prices in cents, remembered prices, trips
 │           │   │       ├── TodayMenu.kt                             # lunch and dinner of one date
@@ -405,7 +407,7 @@ the widget never writes data. it is refreshed after each save of the current wee
 ## SECURITY CONSIDERATIONS
 
 ### PERMISSIONS
-the manifest declares **no permissions** (no `INTERNET`): nothing leaves the device and there is no telemetry or account. the `TodayMenuWidget` receiver is not exported: only the system delivers its widget, alarm, time and locale broadcasts. a non-exported `FileProvider` exposes only `cacheDir/shared/` (`res/xml/shared_files.xml`), and only to the app the user picks when sharing the menu as an image; user data in `filesDir` is never exposed.
+the manifest declares **no permissions** (no `INTERNET`): nothing leaves the device and there is no telemetry or account. the `TodayMenuWidget` receiver is not exported: only the system delivers its widget, alarm, time and locale broadcasts. a non-exported `FileProvider` exposes only `cacheDir/shared/` (`res/xml/shared_files.xml`), and only to the app the user picks when sharing the menu or a list as an image; user data in `filesDir` is never exposed.
 
 ### BACKUP POLICY
 `android:allowBackup="true"` with the template `backup_rules.xml` and `data_extraction_rules.xml`: the json files are included in android backups and device transfer. any change here affects privacy and must be documented (`TODO(owner)`: there is no privacy policy yet).

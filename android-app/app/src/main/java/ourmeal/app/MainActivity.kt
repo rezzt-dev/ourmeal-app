@@ -719,26 +719,9 @@ class MainActivity : AppCompatActivity() {
     if (isSharingImage) return
     val weekRange = WeekUtils.getWeekDisplay(currentWeekId)
     setSharingImage(true)
-    val bitmap = try {
-      renderMenuCard(weekRange, plan.sharedDays(shareDayTitles(), empty = MENU_SHARE_EMPTY))
-    } catch (_: OutOfMemoryError) {
-      null
-    } catch (_: IllegalArgumentException) {
-      null
-    }
     lifecycleScope.launch {
-      val uri = bitmap?.let { image ->
-        withContext(Dispatchers.IO) {
-          try {
-            cacheSharedImage(image, MENU_IMAGE_FILE)
-          } catch (_: IOException) {
-            null
-          } catch (_: IllegalArgumentException) {
-            null
-          } finally {
-            image.recycle()
-          }
-        }
+      val uri = prepareSharedImage(MENU_IMAGE_FILE) {
+        renderMenuCard(weekRange, plan.sharedDays(shareDayTitles(), empty = MENU_SHARE_EMPTY))
       }
       setSharingImage(false)
       if (uri == null) {

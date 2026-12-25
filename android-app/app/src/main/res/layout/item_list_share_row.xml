@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One product of the shared list image; a tilted name may leave its row, so nothing clips it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:clipChildren="false"
+  android:clipToPadding="false"
+  android:orientation="vertical">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingVertical="8dp">
+
+    <ImageView
+      android:id="@+id/ivShareItemCheck"
+      android:layout_width="24dp"
+      android:layout_height="24dp"
+      android:layout_marginEnd="14dp"
+      android:importantForAccessibility="no" />
+
+    <FrameLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:clipChildren="false">
+
+      <TextView
+        android:id="@+id/tvShareItemName"
+        style="@style/TextAppearance.Ourmeal.Body.Strong"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/dark_ink"
+        android:textSize="@dimen/type_body_large" />
+    </FrameLayout>
+
+    <TextView
+      android:id="@+id/tvShareItemPrice"
+      style="@style/TextAppearance.Ourmeal.Price"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="12dp"
+      android:textColor="@color/cream_deep" />
+  </LinearLayout>
+
+  <View
+    android:layout_width="match_parent"
+    android:layout_height="1dp"
+    android:background="@color/cream_track" />
+</LinearLayout>
