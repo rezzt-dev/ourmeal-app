@@ -26,6 +26,7 @@
       app:iconTint="@color/muted" />
 
     <androidx.core.widget.NestedScrollView
+      android:id="@+id/settingsScroll"
       android:layout_width="match_parent"
       android:layout_height="0dp"
       android:layout_weight="1"
@@ -45,62 +46,235 @@
           android:accessibilityHeading="true"
           android:text="@string/settings_title" />
 
-        <!-- Shown once the saved theme is known, so no option is marked by mistake. -->
+        <!-- Shown once the saved settings are known, so no option is marked by mistake. -->
         <LinearLayout
-          android:id="@+id/themePanel"
+          android:id="@+id/settingsPanels"
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
-          android:layout_marginTop="@dimen/space_l"
-          android:background="@drawable/bg_menu_editor"
           android:orientation="vertical"
-          android:padding="@dimen/space_l"
           android:visibility="gone">
 
           <TextView
-            style="@style/TextAppearance.Ourmeal.SectionTitle"
+            style="@style/Widget.Ourmeal.SettingsHeading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityHeading="true"
-            android:text="@string/settings_theme_title" />
+            android:text="@string/settings_appearance" />
 
-          <RadioGroup
-            android:id="@+id/rgTheme"
+          <LinearLayout
+            style="@style/Widget.Ourmeal.SettingsCard"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_s"
-            android:orientation="vertical">
+            android:layout_height="wrap_content">
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
-              android:id="@+id/rbThemeSystem"
-              style="@style/Widget.Ourmeal.RadioButton"
+            <LinearLayout
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:saveEnabled="false"
-              android:text="@string/settings_theme_system" />
+              android:orientation="vertical"
+              android:padding="@dimen/space_l">
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
-              android:id="@+id/rbThemeLight"
-              style="@style/Widget.Ourmeal.RadioButton"
+              <TextView
+                style="@style/TextAppearance.Ourmeal.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_text_title" />
+
+              <ourmeal.app.SlideSelector
+                android:id="@+id/selectorTextCase"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:contentDescription="@string/settings_text_title"
+                android:padding="@dimen/space_xs">
+
+                <RadioButton
+                  android:id="@+id/rbTextNormal"
+                  style="@style/Widget.Ourmeal.SelectorOption"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:saveEnabled="false"
+                  android:tag="own_case"
+                  android:text="@string/settings_text_normal" />
+
+                <RadioButton
+                  android:id="@+id/rbTextLower"
+                  style="@style/Widget.Ourmeal.SelectorOption"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:saveEnabled="false"
+                  android:tag="own_case"
+                  android:text="@string/settings_text_lower" />
+
+                <RadioButton
+                  android:id="@+id/rbTextUpper"
+                  style="@style/Widget.Ourmeal.SelectorOption"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:saveEnabled="false"
+                  android:tag="own_case"
+                  android:text="@string/settings_text_upper" />
+              </ourmeal.app.SlideSelector>
+            </LinearLayout>
+
+            <LinearLayout
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:saveEnabled="false"
-              android:text="@string/settings_theme_light" />
+              android:orientation="vertical"
+              android:padding="@dimen/space_l">
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
-              android:id="@+id/rbThemeDark"
-              style="@style/Widget.Ourmeal.RadioButton"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:saveEnabled="false"
-              android:text="@string/settings_theme_dark" />
-          </RadioGroup>
+              <TextView
+                style="@style/TextAppearance.Ourmeal.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_theme_title" />
+
+              <ourmeal.app.SlideSelector
+                android:id="@+id/selectorTheme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:contentDescription="@string/settings_theme_title"
+                android:padding="@dimen/space_xs">
+
+                <RadioButton
+                  android:id="@+id/rbThemeSystem"
+                  style="@style/Widget.Ourmeal.SelectorOption"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:saveEnabled="false"
+                  android:text="@string/settings_theme_system" />
+
+                <RadioButton
+                  android:id="@+id/rbThemeLight"
+                  style="@style/Widget.Ourmeal.SelectorOption"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:saveEnabled="false"
+                  android:text="@string/settings_theme_light" />
+
+                <RadioButton
+                  android:id="@+id/rbThemeDark"
+                  style="@style/Widget.Ourmeal.SelectorOption"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:saveEnabled="false"
+                  android:text="@string/settings_theme_dark" />
+              </ourmeal.app.SlideSelector>
+            </LinearLayout>
+          </LinearLayout>
 
           <TextView
-            style="@style/TextAppearance.Ourmeal.Meta"
+            style="@style/Widget.Ourmeal.SettingsNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_s"
-            android:text="@string/settings_theme_hint" />
+            android:text="@string/settings_appearance_note" />
+
+          <TextView
+            style="@style/Widget.Ourmeal.SettingsHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_menu" />
+
+          <LinearLayout
+            style="@style/Widget.Ourmeal.SettingsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+              android:id="@+id/switchSuggestions"
+              style="@style/Widget.Ourmeal.SettingsSwitch"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:saveEnabled="false" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+              android:id="@+id/switchRepeats"
+              style="@style/Widget.Ourmeal.SettingsSwitch"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:saveEnabled="false" />
+
+            <include
+              android:id="@+id/rowHiddenDishes"
+              layout="@layout/item_settings_data"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:visibility="gone" />
+          </LinearLayout>
+
+          <TextView
+            style="@style/Widget.Ourmeal.SettingsHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_shopping" />
+
+          <LinearLayout
+            style="@style/Widget.Ourmeal.SettingsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+              android:id="@+id/switchScreenOn"
+              style="@style/Widget.Ourmeal.SettingsSwitch"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:saveEnabled="false" />
+          </LinearLayout>
+
+          <TextView
+            style="@style/Widget.Ourmeal.SettingsHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_data" />
+
+          <LinearLayout
+            style="@style/Widget.Ourmeal.SettingsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <include
+              android:id="@+id/rowPurchases"
+              layout="@layout/item_settings_data"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content" />
+
+            <include
+              android:id="@+id/rowPrices"
+              layout="@layout/item_settings_data"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content" />
+
+            <include
+              android:id="@+id/rowIngredients"
+              layout="@layout/item_settings_data"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content" />
+          </LinearLayout>
+
+          <TextView
+            style="@style/Widget.Ourmeal.SettingsNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_data_note" />
+
+          <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnResetSettings"
+            style="@style/Widget.Ourmeal.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_l"
+            android:text="@string/settings_reset" />
+
+          <TextView
+            android:id="@+id/tvVersion"
+            style="@style/TextAppearance.Ourmeal.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:gravity="center_horizontal" />
         </LinearLayout>
 
         <include

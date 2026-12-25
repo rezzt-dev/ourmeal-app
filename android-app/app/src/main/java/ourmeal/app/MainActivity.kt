@@ -14,7 +14,6 @@ import android.view.inputmethod.EditorInfo
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.core.content.ContextCompat
@@ -35,11 +34,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import ourmeal.app.controller.AppSettingsManager
 import ourmeal.app.controller.DishSuggestionManager
 import ourmeal.app.controller.MealDataManager
 import ourmeal.app.model.DishHistory
 import ourmeal.app.model.DishSuggestion
+import ourmeal.app.model.AppSettings
 import ourmeal.app.model.CopyMode
 import ourmeal.app.model.MealSlot
 import ourmeal.app.model.MenuCopy
@@ -67,7 +66,7 @@ import java.time.temporal.ChronoUnit
 import java.util.Calendar
 import java.util.Locale
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : OurmealActivity() {
   private lateinit var binding: ActivityMainBinding
   private lateinit var dataManager: MealDataManager
   private lateinit var suggestionManager: DishSuggestionManager
@@ -84,6 +83,8 @@ class MainActivity : AppCompatActivity() {
   /** Null while the settings file cannot be read; hiding suggestions is then unavailable. */
   private var settings: SuggestionSettings? = null
   private val settingsMutex = Mutex()
+  /** What the user picked in the settings screen; a change there rebuilds this one. */
+  private var preferences = AppSettings()
   private var selectedDayIndex = 0
   private val dayChips = mutableListOf<DayChip>()
   private var loadJob: Job? = null
@@ -134,12 +135,12 @@ class MainActivity : AppCompatActivity() {
   /** The system keeps the theme of the app, but not on a new phone restored from a backup. */
   private fun syncTheme() {
     lifecycleScope.launch(Dispatchers.IO) {
-      val settings = try {
-        AppSettingsManager(applicationContext).load()
+      val stored = try {
+        AppPreferences.load(applicationContext)
       } catch (_: IOException) {
         return@launch
       }
-      applicationContext.applyTheme(settings.theme)
+      applicationContext.applyTheme(stored.theme)
     }
   }
 
@@ -177,6 +178,7 @@ class MainActivity : AppCompatActivity() {
 
     val knownSettings = settings
     loadJob = lifecycleScope.launch {
+      preferences = AppPreferences.loadOrDefaults(applicationContext)
       val loaded = try {
         withContext(Dispatchers.IO) {
           val weeks = dataManager.loadWeeklyMeals()
@@ -208,6 +210,17 @@ class MainActivity : AppCompatActivity() {
       binding.prepareShoppingPanel.reveal()
       binding.btnMenuTools.isEnabled = true
       setSaveStatus(SaveStatus.Idle)
+    }
+  }
+
+  /** The settings screen can bring hidden dishes back; writes still pending go first. */
+  override fun onRestart() {
+    super.onRestart()
+    lifecycleScope.launch {
+      settingsMutex.withLock {
+        withContext(Dispatchers.IO) { loadSuggestionSettings() }?.let { settings = it }
+      }
+      refreshSuggestions()
     }
   }
 
@@ -445,7 +458,8 @@ class MainActivity : AppCompatActivity() {
         slotDate = date,
         hiddenKeys = settings?.hiddenKeys.orEmpty(),
         canHide = settings != null,
-        showStrip = showStrip
+        showStrip = showStrip && preferences.isSuggestingDishes,
+        warnsRepeats = preferences.isWarningRepeats
       )
     )
   }

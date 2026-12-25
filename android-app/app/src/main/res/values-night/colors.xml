@@ -5,6 +5,7 @@
   <color name="canvas">#121212</color>
   <color name="surface">#20221D</color>
   <color name="surface_raised">#292C25</color>
+  <color name="selector_track">#121212</color>
   <color name="ink">#FAFAFA</color>
   <color name="muted">#B8B8B8</color>
   <color name="brand_pressed">#FFAC79</color>

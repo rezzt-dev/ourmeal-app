@@ -5,6 +5,7 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.DimenRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -24,8 +25,11 @@ internal fun ComponentActivity.enableThemedEdgeToEdge() {
  * windows the content is centered at its maximum width instead of being stretched; [besideWidth]
  * is what the navigation rail takes from the window.
  */
-internal fun View.applyScreenInsets(besideWidth: () -> Int = { 0 }) {
-  val maxWidth = resources.getDimensionPixelSize(R.dimen.content_max_width)
+internal fun View.applyScreenInsets(
+  @DimenRes maxContentWidth: Int = R.dimen.content_max_width,
+  besideWidth: () -> Int = { 0 }
+) {
+  val maxWidth = resources.getDimensionPixelSize(maxContentWidth)
   ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
     val bars = insets.getInsets(
       WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()

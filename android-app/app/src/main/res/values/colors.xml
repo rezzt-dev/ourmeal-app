@@ -17,6 +17,7 @@
   <color name="canvas">#F6F7F2</color>
   <color name="surface">#FFFFFF</color>
   <color name="surface_raised">#ECEFE6</color>
+  <color name="selector_track">#ECEFE6</color>
   <color name="ink">#1B1F18</color>
   <color name="muted">#555B4F</color>
   <color name="brand_pressed">#F27E3C</color>

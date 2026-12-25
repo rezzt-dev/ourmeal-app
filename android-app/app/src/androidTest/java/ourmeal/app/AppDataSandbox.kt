@@ -21,6 +21,7 @@ class AppDataSandbox : ExternalResource() {
   private val backupDir = File(context.noBackupFilesDir, "test-data-backup")
 
   override fun before() {
+    AppPreferences.forget()
     // A previous run killed mid-test leaves the real data in the backup: recover it first.
     restoreBackup()
     backupDir.mkdirs()
@@ -38,6 +39,7 @@ class AppDataSandbox : ExternalResource() {
     runCatching { PurchaseHistoryManager(context).load() }
     runCatching { ProductPriceManager(context).load() }
     runCatching { AppSettingsManager(context).load() }
+    AppPreferences.forget()
     restoreBackup()
   }
 

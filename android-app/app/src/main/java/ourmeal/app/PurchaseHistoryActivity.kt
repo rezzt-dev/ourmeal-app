@@ -2,7 +2,6 @@ package ourmeal.app
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -29,7 +28,7 @@ import java.time.LocalDate
  * "Mis compras": every trip to the shop, newest first, with its products and what was spent.
  * A trip can be made again as a new list with all of its products pending.
  */
-class PurchaseHistoryActivity : AppCompatActivity() {
+class PurchaseHistoryActivity : OurmealActivity() {
   private lateinit var binding: ActivityPurchaseHistoryBinding
   private lateinit var navigation: MainNavigation
   private lateinit var historyManager: PurchaseHistoryManager

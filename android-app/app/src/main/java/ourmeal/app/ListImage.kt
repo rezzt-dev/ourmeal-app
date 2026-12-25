@@ -10,7 +10,6 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.util.DisplayMetrics
-import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -47,7 +46,7 @@ internal fun Context.renderListCard(
   total: String?,
   random: Random = Random.Default
 ): Bitmap {
-  val fixed = ContextThemeWrapper(this, R.style.Theme_Ourmeal).apply {
+  val fixed = SharedImageContext(this, R.style.Theme_Ourmeal).apply {
     applyOverrideConfiguration(
       Configuration().apply {
         fontScale = 1f

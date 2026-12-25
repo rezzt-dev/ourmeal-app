@@ -128,7 +128,8 @@ internal class MainNavigation(
         val normal = label.lineHeight
         label.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
         growth = maxOf(growth, label.lineHeight - normal)
-        widest = maxOf(widest, label.paint.measureText(label.text.toString()))
+        // Capitals are the widest way these labels can be shown.
+        widest = maxOf(widest, label.paint.measureText(label.text.toString().uppercase()))
       }
     }
     if (isRail) {

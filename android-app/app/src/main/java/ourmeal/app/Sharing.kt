@@ -9,7 +9,6 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
-import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import androidx.core.content.FileProvider
@@ -98,7 +97,7 @@ internal suspend fun Context.prepareSharedImage(fileName: String, render: () -> 
  * image that looks the same in both themes. Must run on the main thread because it inflates views.
  */
 internal fun Context.renderMenuCard(weekRange: String, days: List<SharedDay>): Bitmap {
-  val fixed = ContextThemeWrapper(this, R.style.Theme_Ourmeal).apply {
+  val fixed = SharedImageContext(this, R.style.Theme_Ourmeal).apply {
     applyOverrideConfiguration(Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES })
   }
   val inflater = LayoutInflater.from(fixed)

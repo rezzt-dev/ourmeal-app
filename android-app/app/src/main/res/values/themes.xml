@@ -3,6 +3,7 @@
   <style name="Base.Theme.Ourmeal" parent="Theme.Material3.DayNight.NoActionBar">
     <item name="colorAccent">@color/brand_text</item>
     <item name="android:colorAccent">@color/brand_text</item>
+    <item name="materialSwitchStyle">@style/Widget.Ourmeal.Switch</item>
     <item name="textInputStyle">@style/Widget.Ourmeal.TextInputLayout</item>
     <item name="materialCalendarTheme">@style/ThemeOverlay.Ourmeal.Calendar</item>
     <item name="colorPrimary">@color/brand_text</item>
@@ -463,6 +464,73 @@
     <item name="android:fontFamily">@font/source_sans_3</item>
     <item name="android:paddingStart">8dp</item>
     <item name="buttonTint">@color/checkbox_tint</item>
+  </style>
+
+  <!-- PANTALLA DE AJUSTES -->
+
+  <style name="Widget.Ourmeal.SettingsHeading" parent="TextAppearance.Ourmeal.Meta.Strong">
+    <item name="android:layout_marginTop">28dp</item>
+    <item name="android:layout_marginBottom">@dimen/space_s</item>
+    <item name="android:paddingStart">@dimen/space_l</item>
+    <item name="android:paddingEnd">@dimen/space_l</item>
+  </style>
+
+  <style name="Widget.Ourmeal.SettingsNote" parent="TextAppearance.Ourmeal.Meta">
+    <item name="android:layout_marginTop">@dimen/space_s</item>
+    <item name="android:paddingStart">@dimen/space_l</item>
+    <item name="android:paddingEnd">@dimen/space_l</item>
+  </style>
+
+  <!-- Its corners also cut the ripple of the first and last rows. -->
+  <style name="Widget.Ourmeal.SettingsCard" parent="">
+    <item name="android:background">@drawable/bg_menu_editor</item>
+    <item name="android:clipToOutline">true</item>
+    <item name="android:orientation">vertical</item>
+    <item name="android:divider">@drawable/divider_settings</item>
+    <item name="android:showDividers">middle</item>
+  </style>
+
+  <!-- A title and, in its second line, a detail. -->
+  <style name="Widget.Ourmeal.SettingsText" parent="TextAppearance.Ourmeal.Body">
+    <item name="android:lineSpacingExtra">2dp</item>
+    <item name="android:paddingTop">@dimen/space_m</item>
+    <item name="android:paddingBottom">@dimen/space_m</item>
+  </style>
+
+  <style name="Widget.Ourmeal.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+    <item name="trackTint">@color/switch_track</item>
+    <item name="trackDecorationTint">@color/switch_outline</item>
+    <item name="thumbTint">@color/switch_thumb</item>
+  </style>
+
+  <!-- The whole row is the switch, so it can be tapped anywhere. -->
+  <style name="Widget.Ourmeal.SettingsSwitch" parent="Widget.Ourmeal.Switch">
+    <item name="android:background">?attr/selectableItemBackground</item>
+    <item name="android:minHeight">64dp</item>
+    <item name="android:textAppearance">@style/TextAppearance.Ourmeal.Body</item>
+    <item name="android:textColor">@color/option_text</item>
+    <item name="android:lineSpacingExtra">2dp</item>
+    <item name="android:paddingStart">@dimen/space_l</item>
+    <item name="android:paddingEnd">@dimen/space_l</item>
+    <item name="android:paddingTop">@dimen/space_m</item>
+    <item name="android:paddingBottom">@dimen/space_m</item>
+    <item name="switchPadding">@dimen/space_l</item>
+  </style>
+
+  <style name="Widget.Ourmeal.SelectorOption" parent="">
+    <item name="android:textAppearance">@style/TextAppearance.Ourmeal.Meta.Strong</item>
+    <item name="android:textColor">@color/selector_text</item>
+    <item name="android:fontFamily">@font/source_sans_3</item>
+    <item name="android:textFontWeight">600</item>
+    <item name="android:background">@null</item>
+    <item name="android:button">@null</item>
+    <item name="android:foreground">@drawable/focus_ring_section</item>
+    <item name="android:clickable">true</item>
+    <item name="android:focusable">true</item>
+    <item name="android:gravity">center</item>
+    <item name="android:minHeight">48dp</item>
+    <item name="android:paddingStart">@dimen/space_s</item>
+    <item name="android:paddingEnd">@dimen/space_s</item>
   </style>
 
   <style name="Widget.Ourmeal.TextInputEditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">

@@ -42,7 +42,9 @@ internal class MealSuggestions(
 
   /** Called after loading and after every change of day, text or hidden dishes. */
   fun render(state: SuggestionState) {
-    renderHint(repeatHint(state.week, state.day, slot, state.slotDate, state.history))
+    renderHint(
+      if (state.warnsRepeats) repeatHint(state.week, state.day, slot, state.slotDate, state.history) else null
+    )
     val text = input.text?.toString().orEmpty()
     if (pickedText != text) pickedText = null
     if (!state.showStrip || pickedText != null || !isEditing()) {
@@ -106,7 +108,7 @@ internal class MealSuggestions(
     suggestion: DishSuggestion,
     canHide: Boolean
   ): Chip = ItemDishSuggestionBinding.inflate(inflater, chips, false).root.apply {
-    text = suggestion.name
+    text = suggestion.name.inAppCase()
     contentDescription = context.getString(R.string.history_use_suggestion, suggestion.name)
     setOnClickListener { pick(suggestion) }
     setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) onFocusLeft() }
@@ -163,5 +165,6 @@ internal data class SuggestionState(
   val hiddenKeys: Set<String>,
   /** False when the settings file could not be read: hiding would have nowhere to be saved. */
   val canHide: Boolean,
-  val showStrip: Boolean
+  val showStrip: Boolean,
+  val warnsRepeats: Boolean
 )

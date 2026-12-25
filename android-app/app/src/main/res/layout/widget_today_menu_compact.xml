@@ -28,6 +28,7 @@
       android:orientation="horizontal">
 
       <TextView
+        android:id="@+id/widgetHeading"
         style="@style/Widget.Ourmeal.HomeWidget.Heading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -51,6 +52,7 @@
       android:visibility="gone">
 
       <TextView
+        android:id="@+id/widgetLunchLabel"
         style="@style/Widget.Ourmeal.HomeWidget.Slot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -63,6 +65,7 @@
         android:layout_height="wrap_content" />
 
       <TextView
+        android:id="@+id/widgetDinnerLabel"
         style="@style/Widget.Ourmeal.HomeWidget.Slot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

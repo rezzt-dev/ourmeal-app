@@ -152,7 +152,7 @@ what the app does, according to the current code:
 - write an optional price per product in euro cents, remember the last price of each product for later lists and show the list's estimated total with how many products have no price; prices are only shared, as text or in the image, when the user picks an option `con precios`.
 - keep every trip to the shop in `Mis compras` (the `Compras` section), with its date, list, products, duration and noted spend, even after the list is deleted, and repeat any trip as a new pending list with one tap and undo.
 - show today's lunch and dinner in the `Menú de hoy` home screen widget, which opens the menu on today; it needs no permission and sends no notification.
-- pick the theme in `Ajustes`, opened from the gear in the menu header: the one of the phone, light or dark.
+- change the app in `Ajustes`, opened from the gear in the menu header: how text is drawn (normal, lower case or upper case), theme (the one of the phone, light or dark), dish suggestions, repeat warnings, bringing back hidden dishes, keeping the screen on while a list is open, clearing remembered purchases, prices and ingredients, with confirmation and undo, and resetting the settings.
 
 proposed features not implemented yet are specified in `.docs/new-features/`; never present them as existing until they are implemented and verified. main audience: families, couples, people organizing their diet and anyone replacing paper lists with a tidier flow.
 
@@ -167,7 +167,7 @@ proposed features not implemented yet are specified in `.docs/new-features/`; ne
 - **xml views with view binding**; no jetpack compose.
 
 ### DATA & STORAGE
-- **json files in `filesDir`**, written with `AtomicFile` and **gson 2.10.1**: `user_lists.json`, `meal_plans.json`, `dish_suggestions.json`, `dish_ingredients.json`, `shopping_route.json`, `purchase_history.json` (last 100 trips), `product_prices.json` (last 500 remembered prices) and `app_settings.json` (chosen theme). new files go through `JsonDocument`.
+- **json files in `filesDir`**, written with `AtomicFile` and **gson 2.10.1**: `user_lists.json`, `meal_plans.json`, `dish_suggestions.json`, `dish_ingredients.json`, `shopping_route.json`, `purchase_history.json` (last 100 trips), `product_prices.json` (last 500 remembered prices) and `app_settings.json` (choices of `Ajustes`). new files go through `JsonDocument`.
 - persistence operations are serialized with a process-wide shared lock so read-modify-write stays atomic across activities.
 - a damaged file is never overwritten: managers report a read failure and the screen keeps working without writing.
 
@@ -205,7 +205,11 @@ ourmeal-app/
 │           │   │   ├── ListDetailActivity.kt   # products of a list, sorted by the learned route, with prices
 │           │   │   ├── PurchaseHistoryActivity.kt # "Mis compras": past trips, repeat one as a new list
 │           │   │   ├── PurchaseLog.kt          # writes what is marked in a list to the purchase history
-│           │   │   ├── SettingsActivity.kt     # settings: theme of the app
+│           │   │   ├── SettingsActivity.kt     # settings: appearance, menu, shopping and remembered data
+│           │   │   ├── OurmealActivity.kt      # base of every screen: text case and settings changes
+│           │   │   ├── AppPreferences.kt       # the settings in memory, saved and applied in order
+│           │   │   ├── TextCaseViews.kt        # draws every text in the chosen case
+│           │   │   ├── SlideSelector.kt        # exclusive options with a sliding mark, tapped or dragged
 │           │   │   ├── ThemeMode.kt            # hands the chosen theme to the system
 │           │   │   ├── PriceForm.kt            # price form of a product: parsing, errors, remove
 │           │   │   ├── TodayMenuWidget.kt      # home screen widget with today's menu, midnight refresh
@@ -238,7 +242,7 @@ ourmeal-app/
 │           │   │       ├── ListReuse.kt                             # rename, bulk uncheck, remove bought, undo
 │           │   │       ├── ItemPrice.kt, PurchaseHistory.kt         # prices in cents, remembered prices, trips
 │           │   │       ├── TodayMenu.kt                             # lunch and dinner of one date
-│           │   │       ├── AppSettings.kt                           # chosen theme
+│           │   │       ├── AppSettings.kt                           # choices of the settings screen, TextCase
 │           │   │       └── ShoppingRoute.kt                         # learned shopping route
 │           │   └── res/        # color, drawable, font (variable ttf), layout + layout-w600dp-land, menu, values + values-night, values-w600dp, values-w600dp-land, values-h480dp, xml
 │           ├── test/java/ourmeal/app/         # junit 4 unit tests of the models
@@ -364,8 +368,8 @@ el módulo `android-app/` contiene la aplicación android.
 | instrumented | `android-app/app/src/androidTest/java/ourmeal/app/` | `AndroidJUnitRunner` | androidx junit 1.2.1, espresso 3.6.1 |
 
 ### COVERAGE
-- **unit:** `AppSettingsTest`, `DishHistoryTest` (dish records, habitual suggestions), `DishMemoryTest`, `ItemPriceTest`, `MenuDishTest`, `ModelTest` (`UserList`, `WeeklyMeals`), `PurchaseHistoryTest`, `ShoppingDraftTest`, `ShoppingMergeTest`, `ShoppingRouteTest`, `SuggestionSettingsTest`, `TodayMenuTest`, `WeekUtilsTest`.
-- **instrumented:** `CreationFormTest` (empty names not submitted, draft survives recreation), `MarkedOrderTest` (marked products move at once), `SystemThemeTest` (theme follows the system, state kept, same shared images), `ThemeSettingsTest` (picked theme applied, remembered and restored), `MainNavigationTest` (section changes, back, writes that survive leaving), `ItemPriceFlowTest`, `MealSuggestionsTest`, `MenuShoppingTest`, `PurchaseHistoryFlowTest`, `ShoppingRouteOrderTest`, `TodayMenuWidgetTest` (what the widget opens), `ExampleInstrumentedTest` (real `applicationId` `app.ourmeat`). how the widget is drawn by a launcher is checked by hand.
+- **unit:** `AppSettingsTest`, `DishHistoryTest` (dish records, habitual suggestions), `DishMemoryTest`, `ItemPriceTest`, `MenuDishTest`, `ModelTest` (`UserList`, `WeeklyMeals`), `PurchaseHistoryTest`, `RememberedDataTest`, `ShoppingDraftTest`, `ShoppingMergeTest`, `ShoppingRouteTest`, `SuggestionSettingsTest`, `TodayMenuTest`, `WeekUtilsTest`.
+- **instrumented:** `CreationFormTest` (empty names not submitted, draft survives recreation), `MarkedOrderTest` (marked products move at once), `SystemThemeTest` (theme follows the system, state kept, same shared images), `ThemeSettingsTest` (picked theme applied, remembered and restored), `AppSettingsFlowTest` (text case, screen on, reset, clearing and undo), `PopupTextCaseTest` (menus, dialogs, calendar and snackbars in the chosen case), `MainNavigationTest` (section changes, back, writes that survive leaving), `ItemPriceFlowTest`, `MealSuggestionsTest`, `MenuShoppingTest`, `PurchaseHistoryFlowTest`, `ShoppingRouteOrderTest`, `TodayMenuWidgetTest` (what the widget opens), `ExampleInstrumentedTest` (real `applicationId` `app.ourmeat`). how the widget is drawn by a launcher is checked by hand.
 - instrumented tests that read or write app data must use the `AppDataSandbox` rule, which moves the device's files aside and restores them at the end.
 - the instrumented tests avoid espresso input injection, which is incompatible with api 37; real touch, keyboard and scrolling are covered by manual emulator checks.
 
@@ -397,6 +401,14 @@ each feature owns one json file in `filesDir`, written atomically with `AtomicFi
 - shared images always use the dark configuration (`UI_MODE_NIGHT_YES`), and the widget sets its colors by resource so the launcher can switch them.
 - the choice is stored in `app_settings.json` and applied with `UiModeManager.setApplicationNightMode()`: the system keeps it, also for the launch screen, so nothing is read before drawing. `MainActivity` applies it again on opening, for data restored on a new phone.
 - the widget is drawn by the launcher, so it always follows the phone and not the choice.
+
+#### TEXT CASE
+- the case only changes how text is drawn: stored names, comparisons, accessible descriptions and everything shared keep what the user wrote.
+- `TextCaseFactory`, installed by `OurmealActivity`, gives each inflated `TextView` a transformation. dialogs, menus and snackbars inherit it, so new screens must extend `OurmealActivity` and set original text.
+- material draws chips, floating labels and field errors without a `TextView` of the app: use `inAppCase()` for the first two and `showError()` for errors.
+- a text that shows a case instead of following it, like the options of the selector, has `android:tag="own_case"`.
+- images to share are inflated with `SharedImageContext`, which skips the case; the widget converts its own texts.
+- the first screen of the process is not drawn until `AppPreferences` has read the file, off the main thread, so no text changes in sight.
 
 #### SECTIONS AND MARKED PRODUCTS
 - `MainNavigation` adds the bar, or the rail from 600 dp, to the three section activities. the back stack is the menu alone or the menu and one section. list detail and shopping preparation have no bar.

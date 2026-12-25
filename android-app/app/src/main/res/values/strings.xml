@@ -35,14 +35,59 @@
 
   <!-- Ajustes -->
   <string name="settings_title">Ajustes</string>
+  <string name="settings_appearance">Apariencia</string>
+  <string name="settings_text_title">Letra</string>
+  <string name="settings_text_normal">Normal</string>
+  <string name="settings_text_lower">minúsculas</string>
+  <string name="settings_text_upper">MAYÚSCULAS</string>
+  <string name="settings_appearance_note">El widget sigue el tema del teléfono. Lo que compartes sale como lo escribiste.</string>
   <string name="settings_theme_title">Tema</string>
-  <string name="settings_theme_system">Igual que el teléfono</string>
+  <string name="settings_theme_system">Teléfono</string>
   <string name="settings_theme_light">Claro</string>
   <string name="settings_theme_dark">Oscuro</string>
-  <string name="settings_theme_hint">El widget de la pantalla de inicio sigue siempre el tema del teléfono.</string>
+  <string name="settings_menu">Menú semanal</string>
+  <string name="settings_suggestions">Sugerir platos</string>
+  <string name="settings_suggestions_hint">Al escribir, de otras semanas</string>
+  <string name="settings_repeats">Avisar de repetidos</string>
+  <string name="settings_repeats_hint">En la semana o en los últimos 13 días</string>
+  <string name="settings_hidden">Platos ocultos</string>
+  <string name="settings_hidden_restore">Recuperar</string>
+  <string name="settings_hidden_restore_description">Recuperar los platos que no se sugieren</string>
+  <string name="settings_hidden_restored">Los platos ocultos se volverán a sugerir.</string>
+  <string name="settings_shopping">Compra</string>
+  <string name="settings_screen_on">Pantalla encendida</string>
+  <string name="settings_screen_on_hint">Mientras tengas una lista abierta</string>
+  <string name="settings_data">Datos recordados</string>
+  <string name="settings_data_note">Se guardan en el teléfono y en su copia de seguridad. Borrarlos no cambia tus listas ni tu menú.</string>
+  <string name="settings_data_clear">Borrar</string>
+  <string name="settings_data_none">Nada guardado</string>
+  <string name="settings_data_unreadable">No se pudo leer</string>
+  <string name="settings_data_error">No se pudo guardar el cambio.</string>
+  <string name="settings_purchases">Historial de compras</string>
+  <string name="settings_purchases_clear">Borrar el historial de compras</string>
+  <string name="settings_purchases_title">¿Borrar el historial de compras?</string>
+  <string name="settings_purchases_message">Se borrarán todas las compras de «Mis compras», también las que estén en curso.</string>
+  <string name="settings_purchases_cleared">Historial de compras borrado.</string>
+  <string name="settings_prices">Precios recordados</string>
+  <string name="settings_prices_clear">Borrar los precios recordados</string>
+  <string name="settings_prices_title">¿Borrar los precios recordados?</string>
+  <string name="settings_prices_message">Dejarán de proponerse en tus listas. Los precios que anotaste en cada lista no cambian.</string>
+  <string name="settings_prices_cleared">Precios recordados borrados.</string>
+  <string name="settings_ingredients">Ingredientes de platos</string>
+  <string name="settings_ingredients_clear">Borrar los ingredientes de tus platos</string>
+  <string name="settings_ingredients_title">¿Borrar los ingredientes recordados?</string>
+  <string name="settings_ingredients_message">Al preparar la compra tendrás que volver a escribir los ingredientes de cada plato.</string>
+  <string name="settings_ingredients_cleared">Ingredientes recordados borrados.</string>
+  <string name="settings_reset">Restablecer ajustes</string>
+  <string name="settings_reset_done">Ajustes restablecidos.</string>
+  <string name="settings_version">OurMeal %1$s</string>
   <string name="settings_error_title">No pudimos abrir tus ajustes.</string>
   <string name="settings_error_body">Tus listas y tu menú siguen guardados. Vuelve a intentarlo.</string>
-  <string name="settings_save_error">No se pudo guardar el tema.</string>
+  <string name="settings_save_error">No se pudo guardar el ajuste.</string>
+  <plurals name="settings_dishes">
+    <item quantity="one">%d plato</item>
+    <item quantity="other">%d platos</item>
+  </plurals>
 
   <!-- Historial de platos -->
   <string name="history_use_suggestion">Usar %1$s</string>
@@ -72,9 +117,9 @@
   <string name="menu_tools">Copiar o vaciar</string>
   <string name="menu_tools_description">Copiar o vaciar platos del menú</string>
   <string name="menu_copy_day">Copiar el %1$s a otros días…</string>
-  <string name="menu_copy_day_empty">Copiar el %1$s: aún no tiene platos</string>
+  <string name="menu_copy_day_empty">Copiar el %1$s: sin platos</string>
   <string name="menu_copy_previous_week">Copiar la semana anterior</string>
-  <string name="menu_copy_previous_week_empty">Copiar la semana anterior: está vacía</string>
+  <string name="menu_copy_previous_week_empty">Copiar semana anterior: vacía</string>
   <string name="menu_clear_day">Vaciar el %1$s</string>
   <string name="menu_clear_day_empty">Vaciar el %1$s: ya está vacío</string>
   <string name="menu_clear_week">Vaciar la semana</string>

@@ -58,9 +58,16 @@
 - añadir un tema claro con la paleta de la marca; la aplicación, el arranque y el widget siguen el tema del teléfono, y las imágenes compartidas salen iguales en los dos.
 - añadir una barra inferior con `Menú`, `Listas` y `Compras`, que pasa a ser un carril lateral en ventanas de 600 dp o más (`MainNavigation.kt`).
 - añadir `MarkedOrderTest.kt`, `SystemThemeTest.kt` y `MainNavigationTest.kt` para el orden al marcar, el tema del sistema y los cambios de sección.
-- añadir la pantalla `Ajustes`, que se abre desde un engranaje en la cabecera del menú, para elegir el tema: `Igual que el teléfono`, `Claro` u `Oscuro`; el widget sigue siempre el tema del teléfono.
+- añadir la pantalla `Ajustes`, que se abre desde un engranaje en la cabecera del menú, para elegir el tema: `Teléfono`, `Claro` u `Oscuro`; el widget sigue siempre el tema del teléfono.
 - guardar el tema elegido en `app_settings.json` y aplicarlo también al arranque y tras restaurar una copia de seguridad.
 - añadir `AppSettingsTest.kt` y `ThemeSettingsTest.kt` para el guardado, la aplicación y el recuerdo del tema elegido.
+- añadir a `Ajustes` un selector deslizante de letra, `Normal`, `minúsculas` o `MAYÚSCULAS`, que cambia todo el texto de la aplicación y del widget sin modificar lo guardado ni lo que se comparte.
+- organizar `Ajustes` en grupos de filas que se pulsan enteras, con el nuevo `SlideSelector.kt` para la letra y el tema, que se toca o se arrastra; con la letra ampliada sus opciones se apilan.
+- añadir a `Ajustes` interruptores para las sugerencias de platos, el aviso de repetidos y la pantalla encendida con una lista abierta.
+- recuperar desde `Ajustes` los platos que se dejaron de sugerir, y borrar el historial de compras, los precios y los ingredientes recordados, con confirmación y deshacer.
+- añadir `Restablecer ajustes`, con deshacer, y la versión de la aplicación al final de `Ajustes`.
+- añadir `AppSettingsFlowTest.kt` y `RememberedDataTest.kt` para la letra, los nuevos ajustes y el borrado de datos recordados.
+- añadir `PopupTextCaseTest.kt` para comprobar menús, diálogos, calendario y avisos en mayúsculas y minúsculas.
 - volver al menú con el gesto de atrás desde `Listas` o `Compras`, y subir al principio al tocar la sección en la que ya se está.
 
 #### CAMBIOS
@@ -130,6 +137,8 @@
 - quitar el borde a los botones de compartir y `⋮` del detalle de una lista, que ceden ese espacio a `Añadir`.
 - reducir el espacio sobre el título de la cabecera del menú.
 - actualizar `agents.md`, `.docs/info-project/`, `.docs/agent-docs/ui-ux-audit.md` y la especificación de `.docs/new-features/` con la pantalla `Ajustes` y el marcado sin espera.
+- hacer que todas las pantallas hereden de `OurmealActivity.kt`, que les aplica los ajustes, y acortar las opciones no disponibles de `Copiar o vaciar`.
+- actualizar `AGENTS.md`, `agents.md`, `.docs/info-project/` y `.docs/agent-docs/ui-ux-audit.md` con los nuevos ajustes y el tipo de letra.
 
 #### CORREGIDO
 - corrige la prueba instrumentada de contexto para comparar el `applicationId` real `app.ourmeat` y homogeneizar sus finales de línea.
@@ -216,9 +225,16 @@
 - add a light theme with the brand palette; the app, the launch screen and the widget follow the phone theme, and shared images look the same in both.
 - add a bottom bar with `Menú`, `Listas` and `Compras`, which becomes a side rail in windows of 600 dp or more (`MainNavigation.kt`).
 - add `MarkedOrderTest.kt`, `SystemThemeTest.kt` and `MainNavigationTest.kt` for the order after marking, the system theme and the section changes.
-- add the `Ajustes` screen, opened from a gear in the menu header, to pick the theme: `Igual que el teléfono`, `Claro` or `Oscuro`; the widget always follows the phone theme.
+- add the `Ajustes` screen, opened from a gear in the menu header, to pick the theme: `Teléfono`, `Claro` or `Oscuro`; the widget always follows the phone theme.
 - store the chosen theme in `app_settings.json` and apply it to the launch screen and after restoring a backup too.
 - add `AppSettingsTest.kt` and `ThemeSettingsTest.kt` for saving, applying and remembering the chosen theme.
+- add a text slider to `Ajustes`, `Normal`, `minúsculas` or `MAYÚSCULAS`, that changes every text of the app and the widget without altering what is stored or shared.
+- arrange `Ajustes` in groups of rows that can be tapped anywhere, with the new `SlideSelector.kt` for text and theme, which is tapped or dragged; its options stack with enlarged fonts.
+- add switches to `Ajustes` for dish suggestions, repeat warnings and keeping the screen on while a list is open.
+- bring back dishes no longer suggested from `Ajustes`, and clear the purchase history and the remembered prices and ingredients, with confirmation and undo.
+- add `Restablecer ajustes`, with undo, and the app version at the end of `Ajustes`.
+- add `AppSettingsFlowTest.kt` and `RememberedDataTest.kt` for the text case, the new settings and clearing remembered data.
+- add `PopupTextCaseTest.kt` to check menus, dialogs, the calendar and snackbars in upper and lower case.
 - go back to the menu with the back gesture from `Listas` or `Compras`, and scroll to the top when tapping the section already open.
 
 #### CHANGED
@@ -288,6 +304,8 @@
 - remove the outline of the share and `⋮` buttons of the list detail, which leave that room to `Añadir`.
 - reduce the space above the title of the menu header.
 - update `agents.md`, `.docs/info-project/`, `.docs/agent-docs/ui-ux-audit.md` and the `.docs/new-features/` specification with the `Ajustes` screen and marking with no wait.
+- make every screen extend `OurmealActivity.kt`, which applies the settings to them, and shorten the unavailable options of `Copiar o vaciar`.
+- update `AGENTS.md`, `agents.md`, `.docs/info-project/` and `.docs/agent-docs/ui-ux-audit.md` with the new settings and the text case.
 
 #### FIXED
 - fix the instrumented context test to compare the real `app.ourmeat` `applicationId` and normalize its line endings.

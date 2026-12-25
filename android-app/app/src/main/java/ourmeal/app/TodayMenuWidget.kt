@@ -11,13 +11,16 @@ import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.LayoutRes
+import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import app.ourmeat.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import ourmeal.app.controller.AppSettingsManager
 import ourmeal.app.controller.MealDataManager
+import ourmeal.app.model.TextCase
 import ourmeal.app.model.TodayMenu
 import ourmeal.app.model.todayMenu
 import java.io.IOException
@@ -101,12 +104,13 @@ class TodayMenuWidget : AppWidgetProvider() {
       } catch (_: IOException) {
         Content.Unreadable
       }
+      val case = try { AppSettingsManager(context).load().textCase } catch (_: IOException) { TextCase.NORMAL }
       val views = RemoteViews(
         mapOf(
-          SizeF(100f, 100f) to render(context, content, R.layout.widget_today_menu_compact, SHORT_LINES),
-          SizeF(100f, 170f) to render(context, content, R.layout.widget_today_menu_compact, TALL_LINES),
-          SizeF(230f, 100f) to render(context, content, R.layout.widget_today_menu_wide, TALL_LINES),
-          SizeF(230f, 170f) to render(context, content, R.layout.widget_today_menu_wide, WIDE_TALL_LINES)
+          SizeF(100f, 100f) to render(context, content, R.layout.widget_today_menu_compact, SHORT_LINES, case),
+          SizeF(100f, 170f) to render(context, content, R.layout.widget_today_menu_compact, TALL_LINES, case),
+          SizeF(230f, 100f) to render(context, content, R.layout.widget_today_menu_wide, TALL_LINES, case),
+          SizeF(230f, 170f) to render(context, content, R.layout.widget_today_menu_wide, WIDE_TALL_LINES, case)
         )
       )
       AppWidgetManager.getInstance(context).updateAppWidget(ids, views)
@@ -115,16 +119,25 @@ class TodayMenuWidget : AppWidgetProvider() {
 
     /** One size of the widget; internal so tests can draw it without a launcher. */
     @VisibleForTesting
-    internal fun render(context: Context, content: Content, @LayoutRes layout: Int, dishLines: Int): RemoteViews {
+    internal fun render(
+      context: Context,
+      content: Content,
+      @LayoutRes layout: Int,
+      dishLines: Int,
+      case: TextCase = TextCase.NORMAL
+    ): RemoteViews {
       val views = RemoteViews(context.packageName, layout)
       val wide = layout == R.layout.widget_today_menu_wide
       val today = LocalDate.now()
       val date = today.format(if (wide) longDate else shortDate)
-      views.setTextViewText(R.id.widgetDate, date)
+      views.setTextViewText(R.id.widgetDate, case.convert(date))
+      views.setTextViewText(R.id.widgetHeading, case.convert(context.getString(R.string.widget_today_short)))
+      views.setTextViewText(R.id.widgetLunchLabel, case.convert(context.getString(R.string.day_lunch)))
+      views.setTextViewText(R.id.widgetDinnerLabel, case.convert(context.getString(R.string.day_dinner)))
       views.setOnClickPendingIntent(android.R.id.background, openMenuIntent(context))
       when (content) {
         is Content.Ready -> if (content.menu.isEmpty) {
-          views.showMessage(context.getString(R.string.widget_empty_title), context.getString(R.string.widget_empty_body))
+          views.showMessage(context, R.string.widget_empty_title, R.string.widget_empty_body, case)
           views.setContentDescription(
             android.R.id.background,
             context.getString(R.string.widget_empty_description, today.format(longDate))
@@ -133,8 +146,8 @@ class TodayMenuWidget : AppWidgetProvider() {
           val unplanned = context.getString(R.string.widget_unplanned)
           views.setViewVisibility(R.id.widgetMeals, View.VISIBLE)
           views.setViewVisibility(R.id.widgetMessage, View.GONE)
-          views.showDish(context, R.id.widgetLunch, content.menu.lunch, dishLines)
-          views.showDish(context, R.id.widgetDinner, content.menu.dinner, dishLines)
+          views.showDish(context, R.id.widgetLunch, content.menu.lunch, dishLines, case)
+          views.showDish(context, R.id.widgetDinner, content.menu.dinner, dishLines, case)
           views.setContentDescription(
             android.R.id.background,
             context.getString(
@@ -146,24 +159,24 @@ class TodayMenuWidget : AppWidgetProvider() {
           )
         }
         Content.Unreadable -> {
-          views.showMessage(context.getString(R.string.widget_error_title), context.getString(R.string.widget_error_body))
+          views.showMessage(context, R.string.widget_error_title, R.string.widget_error_body, case)
           views.setContentDescription(android.R.id.background, context.getString(R.string.widget_error_description))
         }
       }
       return views
     }
 
-    private fun RemoteViews.showMessage(title: String, body: String) {
+    private fun RemoteViews.showMessage(context: Context, @StringRes title: Int, @StringRes body: Int, case: TextCase) {
       setViewVisibility(R.id.widgetMeals, View.GONE)
       setViewVisibility(R.id.widgetMessage, View.VISIBLE)
-      setTextViewText(R.id.widgetMessageTitle, title)
-      setTextViewText(R.id.widgetMessageBody, body)
+      setTextViewText(R.id.widgetMessageTitle, case.convert(context.getString(title)))
+      setTextViewText(R.id.widgetMessageBody, case.convert(context.getString(body)))
       setViewVisibility(R.id.widgetMessageBody, View.VISIBLE)
     }
 
     /** An empty meal reads "Sin planificar" in the muted color, so it never looks like a dish. */
-    private fun RemoteViews.showDish(context: Context, id: Int, dish: String, lines: Int) {
-      setTextViewText(id, dish.ifEmpty { context.getString(R.string.widget_unplanned) })
+    private fun RemoteViews.showDish(context: Context, id: Int, dish: String, lines: Int, case: TextCase) {
+      setTextViewText(id, case.convert(dish.ifEmpty { context.getString(R.string.widget_unplanned) }))
       // By resource, so the launcher follows a change of theme without waiting for a refresh.
       setColor(id, "setTextColor", if (dish.isEmpty()) R.color.muted else R.color.ink)
       setInt(id, "setMaxLines", lines)

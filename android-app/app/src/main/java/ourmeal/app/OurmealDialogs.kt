@@ -176,7 +176,7 @@ internal class NameForm(
   val name: String get() = normalizeName(input.text?.toString().orEmpty())
 
   override fun showError(message: String) {
-    field.error = message
+    field.showError(message)
   }
 
   fun clearError() {
@@ -188,7 +188,7 @@ internal class NameForm(
     input.text = null
     message.text = done
     // Without room for the message, the field's own label says it.
-    if (!message.isVisible) field.hint = done
+    if (!message.isVisible) field.hint = done.inAppCase()
     input.requestFocus()
   }
 

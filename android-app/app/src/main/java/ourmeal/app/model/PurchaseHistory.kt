@@ -105,6 +105,12 @@ data class PurchaseHistory(
     return copy(trips = (trips + trip).sortedByDescending { it.endedAt }.take(PURCHASE_TRIP_CAP))
   }
 
+  fun cleared(): PurchaseHistory = copy(trips = emptyList(), open = emptyList())
+
+  /** Puts back every trip of [previous] next to those made since it was cleared. */
+  fun withAllRestored(previous: PurchaseHistory): PurchaseHistory =
+    copy(trips = trips + previous.trips, open = open + previous.open).sanitized()
+
   private fun newTripId(at: Long): Long =
     generateSequence(at) { it + 1 }.first { candidate -> (trips + open).none { it.id == candidate } }
 

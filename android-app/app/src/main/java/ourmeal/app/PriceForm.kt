@@ -29,7 +29,7 @@ internal class PriceForm(
   private var busy = false
 
   override fun showError(message: String) {
-    parts.priceField.error = message
+    parts.priceField.showError(message)
   }
 
   fun clearError() {

@@ -95,7 +95,7 @@ class ThemeSettingsTest {
     val file = File(context.filesDir, "app_settings.json").apply { writeText("{broken") }
     ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
       eventually(scenario) {
-        it.findViewById<View>(R.id.btnStateAction).isShown && !it.findViewById<View>(R.id.themePanel).isShown
+        it.findViewById<View>(R.id.btnStateAction).isShown && !it.findViewById<View>(R.id.settingsPanels).isShown
       }
     }
     assertEquals("{broken", file.readText())

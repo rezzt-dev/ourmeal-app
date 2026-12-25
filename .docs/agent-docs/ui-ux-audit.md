@@ -47,7 +47,7 @@ cuaderno de seguimiento del pulido visual y de experiencia de la aplicación and
 | widget `Menú de hoy` | `TodayMenuWidget.kt` | verificado en el lanzador, tamaño ancho, en los dos temas |
 | icono y arranque | `mipmap-*`, `themes.xml` | icono sin cambios; arranque claro verificado |
 | tema claro | `values/colors.xml`, `values-night/colors.xml` | pulido |
-| ajustes | `layout/activity_settings.xml`, `SettingsActivity.kt` | pulido en los dos temas |
+| ajustes | `layout/activity_settings.xml`, `SettingsActivity.kt`, `TextCaseViews.kt` | ampliado con letra, menú, compra y datos recordados |
 | barra y carril de secciones | `MainNavigation.kt` | pulido |
 
 ## PENDIENTE

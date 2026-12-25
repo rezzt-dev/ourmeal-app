@@ -29,6 +29,10 @@
 
   <dimen name="content_max_width">640dp</dimen>
 
+  <!-- UNA SOLA COLUMNA DE OPCIONES, TAMBIEN EN HORIZONTAL -->
+
+  <dimen name="settings_max_width">600dp</dimen>
+
   <!-- MARGEN LATERAL DE LAS PANTALLAS -->
 
   <dimen name="screen_gutter">20dp</dimen>

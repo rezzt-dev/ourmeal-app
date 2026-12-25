@@ -5,8 +5,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.View
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
@@ -57,7 +57,7 @@ import ourmeal.app.model.withRestored
 import ourmeal.app.model.withoutBought
 import java.io.IOException
 
-class ListDetailActivity : AppCompatActivity() {
+class ListDetailActivity : OurmealActivity() {
   private lateinit var binding: ActivityListDetailBinding
   private lateinit var dataManager: DataManager
   private lateinit var routeManager: ShoppingRouteManager
@@ -120,6 +120,11 @@ class ListDetailActivity : AppCompatActivity() {
     binding.routeOrder.switchRouteOrder.setOnCheckedChangeListener { _, checked -> setSortByRoute(checked) }
     binding.routeOrder.btnForgetRoute.setOnClickListener { confirmForgetRoute() }
     loadList()
+    lifecycleScope.launch {
+      if (AppPreferences.loadOrDefaults(applicationContext).isKeepingScreenOn) {
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      }
+    }
   }
 
   private fun loadList() {

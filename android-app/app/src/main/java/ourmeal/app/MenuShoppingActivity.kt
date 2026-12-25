@@ -5,7 +5,6 @@ import android.graphics.Rect
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.DrawableRes
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
@@ -47,7 +46,7 @@ import java.io.IOException
 import java.util.Locale
 
 /** Turns the dishes of one week into products of a new or existing shopping list. */
-class MenuShoppingActivity : AppCompatActivity() {
+class MenuShoppingActivity : OurmealActivity() {
   private lateinit var binding: ActivityMenuShoppingBinding
   private lateinit var mealManager: MealDataManager
   private lateinit var dataManager: DataManager
@@ -287,14 +286,14 @@ class MenuShoppingActivity : AppCompatActivity() {
         card.chipGroupIngredients,
         false
       ) as Chip
-      chip.text = name
+      chip.text = name.inAppCase()
       chip.closeIconContentDescription = getString(R.string.menu_shopping_ingredient_remove, name)
       chip.setOnCloseIconClickListener { removeIngredient(index, name) }
       chip.isEnabled = !isSaving
       card.chipGroupIngredients.addView(chip)
     }
     card.ingredientField.isEnabled = !isSaving && !draft.isFull
-    val limit = getString(R.string.menu_shopping_ingredient_limit)
+    val limit = getString(R.string.menu_shopping_ingredient_limit).inAppCase()
     if (draft.isFull) {
       card.ingredientField.error = limit
     } else if (card.ingredientField.error == limit) {
@@ -341,11 +340,11 @@ class MenuShoppingActivity : AppCompatActivity() {
         }
       }
       IngredientEdit.Blank ->
-        card.ingredientField.error = getString(R.string.menu_shopping_ingredient_required)
+        card.ingredientField.showError(getString(R.string.menu_shopping_ingredient_required))
       IngredientEdit.Duplicate ->
-        card.ingredientField.error = getString(R.string.menu_shopping_ingredient_exists)
+        card.ingredientField.showError(getString(R.string.menu_shopping_ingredient_exists))
       IngredientEdit.Full ->
-        card.ingredientField.error = getString(R.string.menu_shopping_ingredient_limit)
+        card.ingredientField.showError(getString(R.string.menu_shopping_ingredient_limit))
     }
   }
 
@@ -448,8 +447,7 @@ class MenuShoppingActivity : AppCompatActivity() {
     }
     binding.btnConfirmShopping.isEnabled =
       !isSaving && preview.added > 0 && !nameMissing && (!existing || target != null)
-    destination.newListNameField.error =
-      if (nameMissing) getString(R.string.list_name_required) else null
+    destination.newListNameField.showError(if (nameMissing) getString(R.string.list_name_required) else null)
   }
 
   /** Stands for the new list when previewing what would be added. */

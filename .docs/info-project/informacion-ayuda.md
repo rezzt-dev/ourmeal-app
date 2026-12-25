@@ -42,9 +42,17 @@ la aplicación recuerda los ingredientes que escribes para cada plato. la próxi
 
 la barra inferior tiene tres secciones: `Menú`, `Listas` y `Compras`. en pantallas anchas o con el móvil en horizontal aparece a un lado. toca la sección en la que ya estás para subir al principio, y usa el gesto de atrás para volver al menú.
 
-### CAMBIAR EL TEMA
+### CAMBIAR LOS AJUSTES
 
-la aplicación se ve clara u oscura según el tema de tu teléfono. para elegir otro, toca el engranaje de la parte superior del menú y marca `Claro`, `Oscuro` o `Igual que el teléfono`. el cambio se aplica al momento y se recuerda. el widget de la pantalla de inicio sigue siempre el tema del teléfono.
+toca el engranaje de la parte superior del menú. cada cambio se aplica al momento y se recuerda:
+
+- **letra:** desliza el selector, o toca una opción, entre `Normal`, `minúsculas` y `MAYÚSCULAS` para cambiar cómo se ve todo el texto de la aplicación y del widget. lo guardado y lo que compartes conservan la forma en que lo escribiste.
+- **tema:** `Teléfono`, para seguir el del teléfono, `Claro` u `Oscuro`. el widget de la pantalla de inicio sigue siempre el tema del teléfono.
+- **menú semanal:** activa o desactiva las sugerencias al escribir y el aviso de platos repetidos, y recupera los platos que dejaste de sugerir.
+- **en la compra:** mantén la pantalla encendida mientras tengas una lista abierta.
+- **datos recordados:** borra el historial de compras, los precios o los ingredientes recordados. se pide confirmación y se puede deshacer justo después.
+
+`Restablecer ajustes` vuelve a los valores iniciales sin tocar tus datos.
 
 ### TUS LISTAS DE LA COMPRA
 

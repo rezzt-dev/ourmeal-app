@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.View
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -22,7 +21,7 @@ import ourmeal.app.model.UserList
 import ourmeal.app.model.itemName
 import java.io.IOException
 
-class ListActivity : AppCompatActivity() {
+class ListActivity : OurmealActivity() {
   private lateinit var binding: ActivityListBinding
   private lateinit var dataManager: DataManager
   private lateinit var adapter: ListAdapter

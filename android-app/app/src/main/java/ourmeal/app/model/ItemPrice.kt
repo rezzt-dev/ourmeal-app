@@ -141,6 +141,11 @@ data class ProductPrices(
     return if (prices.none { it.key == key }) this else copy(prices = prices.filterNot { it.key == key })
   }
 
+  fun cleared(): ProductPrices = copy(prices = emptyList())
+
+  /** Puts back the prices of [previous]; one written since then is newer and stays. */
+  fun withAllRestored(previous: ProductPrices): ProductPrices = copy(prices = prices + previous.prices).sanitized()
+
   /** Gson skips the Kotlin constructor, so a missing or null field arrives as null here. */
   fun sanitized(): ProductPrices {
     val stored: List<RememberedPrice?>? = prices
