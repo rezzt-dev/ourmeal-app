@@ -111,6 +111,7 @@
 - corrige los estilos de texto y los componentes material, que se mostraban en roboto porque el atributo `fontFamily` heredado de material 3 prevalecía sobre las fuentes de la marca.
 - corrige el aviso de repeticion y las sugerencias, que quedaban ocultos tras el teclado al editar un plato.
 - corrige los nombres accesibles de los botones de volver y de `Elegir fecha`, que no coincidian con el texto visible.
+- restaurar el wrapper de `gradle-wrapper.properties` a Gradle `8.7`, la version que corresponde a AGP `8.6.0` y que se habia cambiado a `9.7.1`.
 
 #### ELIMINADO
 - retira la estructura Android anterior ubicada directamente en la raiz del repositorio para sustituirla por la nueva organizacion en `android-app/`.
@@ -229,6 +230,7 @@
 - fix text styles and Material components rendering in Roboto because the `fontFamily` attribute inherited from Material 3 took precedence over the brand fonts.
 - fix the repeat warning and suggestions, which stayed hidden behind the keyboard while editing a dish.
 - fix the accessible names of the back buttons and `Elegir fecha`, which did not match their visible text.
+- restore the `gradle-wrapper.properties` wrapper to Gradle `8.7`, the version matching AGP `8.6.0`, which had been changed to `9.7.1`.
 
 #### REMOVED
 - remove the previous Android structure located directly in the repository root and replace it with the new `android-app/` organization.
